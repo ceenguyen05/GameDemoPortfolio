@@ -6,6 +6,7 @@ const DEVIL = "https://test-lemon-pi-19.vercel.app/";
 const PAGES = [
   "/",
   "/about",
+  "/makers",
   "/games/aci-series-1",
   "/games/devil-game",
   "/games/untitled-obby",
@@ -163,18 +164,21 @@ test("sound toggle persists, and still works with storage blocked", async ({
   await blocked.close();
 });
 
-test("every page fits 360px with reduced motion and logs nothing", async ({
+test("every page fits narrow phones and tablets with reduced motion and logs nothing", async ({
   page,
 }) => {
   const problems = trackConsole(page);
-  await page.setViewportSize({ width: 360, height: 780 });
+  test.setTimeout(60_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of PAGES) {
-    await open(page, path);
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - window.innerWidth,
-    );
-    expect(overflow, path).toBeLessThanOrEqual(0);
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 780 });
+    for (const path of PAGES) {
+      await open(page, path);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(overflow, `${path} at ${width}px`).toBeLessThanOrEqual(0);
+    }
   }
   expect(problems).toEqual([]);
 });
@@ -219,7 +223,7 @@ test("redirects, 404s, metadata and static resources", async ({
 
   const html = await (await request.get("/games/aci-series-1")).text();
   expect(html).toContain(
-    '<link rel="canonical" href="https://gamedemoportfolio.vercel.app/games/aci-series-1"',
+    '<link rel="canonical" href="https://playroom-inc.vercel.app/games/aci-series-1"',
   );
   expect(html).toContain('property="og:title" content="ACI: Series 1"');
   expect(html).toContain("/games/aci-series-1/opengraph-image");
@@ -227,7 +231,7 @@ test("redirects, 404s, metadata and static resources", async ({
   expect(html).toContain('rel="manifest"');
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain(
-    "https://gamedemoportfolio.vercel.app/games/moon-sweeper",
+    "https://playroom-inc.vercel.app/games/moon-sweeper",
   );
 });
 
@@ -325,7 +329,7 @@ test("sharing copies the game page and offers a fallback when clipboard access f
   await page.getByRole("button", { name: "Copy game link" }).click();
   await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "https://gamedemoportfolio.vercel.app/games/aci-series-1",
+    "https://playroom-inc.vercel.app/games/aci-series-1",
   );
   await open(page, "/games/devil-game");
   await page.evaluate(() =>
@@ -341,7 +345,7 @@ test("sharing copies the game page and offers a fallback when clipboard access f
   await page.getByRole("button", { name: "Copy game link" }).click();
   const fallback = page.getByRole("textbox", { name: "Game page link" });
   await expect(fallback).toHaveValue(
-    "https://gamedemoportfolio.vercel.app/games/devil-game",
+    "https://playroom-inc.vercel.app/games/devil-game",
   );
   await fallback.focus();
   expect(
@@ -396,11 +400,11 @@ test("source and share links on a game page open in a new tab", async ({
 }) => {
   await open(page, "/games/aci-series-1");
   const source = page.getByRole("link", {
-    name: /github\.com\/ceenguyen05\/ACI-SND/,
+    name: /github\.com\/ceenguyen05\/ACI-Series1/,
   });
   await expect(source).toHaveAttribute(
     "href",
-    "https://github.com/ceenguyen05/ACI-SND",
+    "https://github.com/ceenguyen05/ACI-Series1",
   );
   await expect(source).toHaveAttribute("target", "_blank");
   await expect(source).toHaveAttribute("rel", /noopener/);

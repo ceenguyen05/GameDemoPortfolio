@@ -2,7 +2,7 @@
 
 **Small games. Good company.**
 
-**[Explore Playroom](https://gamedemoportfolio.vercel.app/)**
+**[Explore Playroom](https://playroom-inc.vercel.app/)**
 
 ![Playroom's homepage](docs/screenshot.png)
 
@@ -38,11 +38,15 @@ The games are separate projects with their own builds and technology.
 
 ## Credits
 
-- **[Casey Nguyen](https://github.com/ceenguyen05)** — creator of Playroom,
+- Casey Nguyen — creator of Playroom,
   ACI: Series 1, Multi Player Obby, and Moon Sweeper.
+  [GitHub](https://github.com/ceenguyen05) ·
+  [LinkedIn](https://www.linkedin.com/in/caseynguyen2327)
 - **Trea Edwards** — creator of the Devil 2 browser project.
 
 Each game's page includes its creator's credits and available links.
+The makers page brings those profiles together, with GitHub, LinkedIn, and email
+links where supplied.
 
 ## What's next
 
@@ -53,4 +57,4 @@ room to stand out.
 
 ---
 
-[Development & deployment](docs/DEPLOYING.md) · [Adding a game](docs/ADDING_A_GAME.md)
+[Development & deployment](docs/DEPLOYING.md) · [Adding a game](docs/ADDING_A_GAME.md) · [Maintaining maker profiles](docs/MAKERS.md)
