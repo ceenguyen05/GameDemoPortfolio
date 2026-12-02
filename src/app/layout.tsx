@@ -3,7 +3,9 @@ import { IBM_Plex_Mono, Manrope } from "next/font/google";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ScrollReveal } from "@/components/layout/ScrollReveal";
-import { siteConfig } from "@/lib/siteConfig";
+import { SavedGamesProvider } from "@/components/games/SavedGamesProvider";
+import { games } from "@/content/games";
+import { baseOpenGraph, siteConfig } from "@/lib/siteConfig";
 import { theme } from "@/lib/theme";
 import "@/styles/globals.css";
 
@@ -28,9 +30,7 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   applicationName: siteConfig.name,
   openGraph: {
-    type: "website",
-    siteName: siteConfig.name,
-    locale: "en_US",
+    ...baseOpenGraph,
     title: siteConfig.name,
     description: siteConfig.description,
   },
@@ -53,6 +53,13 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+// Send only bookmark identifiers to the client, including those used before renames.
+const savedSlugs = new Map<string, string>();
+for (const { slug, formerSlugs } of games) {
+  savedSlugs.set(slug, slug);
+  for (const old of formerSlugs ?? []) savedSlugs.set(old, slug);
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -68,7 +75,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <Header />
-        {children}
+        <SavedGamesProvider slugs={savedSlugs}>{children}</SavedGamesProvider>
         <Footer />
         <ScrollReveal />
       </body>

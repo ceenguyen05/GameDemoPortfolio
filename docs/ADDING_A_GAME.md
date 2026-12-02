@@ -38,6 +38,7 @@ mark it with a TODO. Never guess controls, features, or dates.
 ```ts
 {
   slug: "my-game",
+  // formerSlugs: ["old-slug"], // optional: old /games/ URLs redirect here permanently
   title: "My Game",
   developer: developers.casey, // shared maker identity; see MAKERS.md for new creators
   tagline: "One line that says what you do in it.",
@@ -111,7 +112,8 @@ In the running build, check:
 
 ## Retiring a placeholder
 
-The upcoming entries (`devil-game`, `untitled-obby`, `moon-sweeper`) are ordinary
-data. When one ships, update it in place: set `status: "live"`, add `playUrl` and
-real art, and delete its `art/covers/<slug>.svg` source. If you rename its slug, rename the asset
-folder to match.
+The upcoming entries (`devil-game`, `untitled-obby`) are ordinary data. When one
+ships, update it in place: set `status: "live"`, add `playUrl` and real art, and
+delete its `art/covers/<slug>.svg` source. If you rename its slug, rename the asset
+folder to match and list the old slug in `formerSlugs` so shared `/games/<old-slug>`
+links redirect permanently. Clean The Moon! (formerly `moon-sweeper`) shipped this way.

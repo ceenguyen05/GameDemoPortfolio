@@ -1,5 +1,5 @@
 "use client";
-import { useSavedGames } from "@/hooks/useSavedGames";
+import { useSavedGames } from "./SavedGamesProvider";
 import { Bookmark } from "@/components/ui/Bookmark";
 export function SaveGame({
   slug,

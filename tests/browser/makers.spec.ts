@@ -30,7 +30,10 @@ test("header, search, footer and game credits lead to the makers", async ({
     "https://www.linkedin.com/in/caseynguyen2327",
   );
   await expect(
-    casey.getByRole("link", { name: "GitHub", exact: true }),
+    casey.getByRole("link", {
+      name: "GitHub (opens in a new tab)",
+      exact: true,
+    }),
   ).toHaveAttribute("target", "_blank");
   await casey.getByRole("link", { name: /ACI: Series 1/ }).click();
   await page.getByRole("link", { name: "More about Casey Nguyen" }).click();

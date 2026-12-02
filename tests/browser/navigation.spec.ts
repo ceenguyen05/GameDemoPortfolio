@@ -52,10 +52,10 @@ for (const motion of ["no-preference", "reduce"] as const) {
 for (const path of [
   "/about",
   "/makers",
+  "/games/clean-the-moon",
   "/games/aci-series-1",
   "/games/devil-game",
   "/games/untitled-obby",
-  "/games/moon-sweeper",
   "/missing-page",
 ]) {
   test(`every library link returns correctly from ${path}`, async ({

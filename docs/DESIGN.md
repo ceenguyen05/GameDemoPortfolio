@@ -73,7 +73,7 @@ to 10px, and each of those covers also carries a full accessible name.
   rendered to WebP by `npm run render:covers`, and always captioned as concept
   artwork. SVG files are not used as images: each one cost about 0.7 s of blocked
   main-thread time on a throttled phone.
-- ACI: Series 1 uses real captures from the game.
+- ACI: Series 1 and Clean The Moon! use real captures from their games.
 
 ## The Play button
 
@@ -102,7 +102,7 @@ interval after a temporary pause. Reduced motion disables autoplay entirely.
 | Changing the filter  | Remaining tiles settle in one after another                             | 0.26s + 40ms each |
 | Play press           | The slab drops onto its base                                            | 60ms              |
 | Small hovers         | Arrows nudge; the logo, spark, share arrow, and avatar straighten       | 0.2–0.6s          |
-| Opening search       | The panel fades and drops 4px (Motion, loaded on demand)                | 0.12s             |
+| Opening search       | The panel fades in and drops 4px with a CSS animation                   | 0.12s             |
 
 With `prefers-reduced-motion: reduce`, entrances, reveals, crossfades, and lifts are
 all removed, and previews use manual controls; nothing is hidden waiting for an animation. The scroll reveal only hides

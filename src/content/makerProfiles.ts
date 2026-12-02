@@ -2,12 +2,13 @@ import { developers } from "./developers";
 import type { MakerProfile } from "../types/developer";
 
 // Casey's supplied resume and maker descriptions, confirmed November 11, 2026.
+// The Clean The Moon! entry comes from the mooncleanup README (Release 1.0.0), December 1, 2026.
 // Do not infer employers, credentials, links, or shipped features for a maker.
 export const makerProfiles: Record<string, MakerProfile> = {
   [developers.casey.slug]: {
     role: "Software engineer / AI graduate student",
     introduction:
-      "From production web applications to a multiplayer FPS in a browser, Casey builds the systems behind the experience and the interface people use. He created Playroom as a shared home for games made by friends, alongside his work at Applied Concepts and graduate studies in artificial intelligence.",
+      "From production web applications to a multiplayer FPS and a co-op lunar-cleaning game in the browser, Casey builds the systems behind the experience and the interface people use. He created Playroom as a shared home for games made by friends, alongside his work at Applied Concepts and graduate studies in artificial intelligence.",
     specialties: [
       "Full-Stack Development",
       "Game Development",
@@ -25,6 +26,13 @@ export const makerProfiles: Record<string, MakerProfile> = {
             detail: "TypeScript / Three.js / Node.js / WebSockets / MySQL",
             description:
               "Built a deterministic 64-tick simulation shared by browser gameplay, headless tests, and an authoritative multiplayer server. Client prediction, matchmaking, bot backfill, and ranked progression support online play. Serializing snapshots once per room reduced server snapshot cost by up to 4.7×, with 320+ tests in the deployment checks.",
+          },
+          {
+            title: "Clean The Moon!",
+            detail:
+              "TypeScript / Three.js (WebGPU) / React / Colyseus / PostgreSQL",
+            description:
+              "Built a 3D lunar-cleaning game on Three.js's WebGPU renderer with a WebGL2 fallback. One deterministic simulation runs in a Web Worker for solo play and on an authoritative server for co-op rooms of up to six, so both modes share the same rules. A persistent dust field remembers every sweep, and progress saves in the browser first, then syncs to Postgres when online.",
           },
           {
             title: "Playroom",
@@ -91,7 +99,7 @@ export const makerProfiles: Record<string, MakerProfile> = {
         entries: [
           {
             title: "Devil 2",
-            detail: "Browser remake / In development",
+            detail: "Browser remake / Coming soon",
             description:
               "A familiar idea, a fresh browser tab. Trea is working toward a first playable demo; the game page will collect previews, controls, and a launch link as the project takes shape.",
           },

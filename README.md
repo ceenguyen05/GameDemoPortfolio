@@ -4,7 +4,7 @@
 
 **[Explore Playroom](https://playroom-inc.vercel.app/)**
 
-![Playroom's homepage](docs/screenshot.png)
+![Playroom's homepage](docs/images/screenshot.png)
 
 ## Overview
 
@@ -20,26 +20,43 @@ design, built for discovering games and sharing them with friends.
 
 ## The collection
 
-| Game                  | About                                          | Status      |
-| --------------------- | ---------------------------------------------- | ----------- |
-| **ACI: Series 1**     | Tactical FPS with Search & Destroy and Zombies | Play now    |
-| **Multi Player Obby** | Cooperative obstacle course                    | Coming soon |
-| **Moon Sweeper**      | Lunar cleanup adventure                        | Coming soon |
-| **Devil 2**           | Browser remake in development                  | Coming soon |
+| Game                  | About                                                        | Status      |
+| --------------------- | ------------------------------------------------------------ | ----------- |
+| **Clean The Moon!**   | Co-op lunar cleanup with low-gravity sweeping and automation | Play now    |
+| **ACI: Series 1**     | Tactical FPS with Search & Destroy and Zombies               | Play now    |
+| **Multi Player Obby** | Cooperative obstacle course                                  | Coming soon |
+| **Devil 2**           | Browser remake in development                                | Coming soon |
 
 ## Tech stack
 
 - **Next.js, React, and TypeScript** for the website.
-- **Tailwind CSS and Motion** for styling and animation.
+- **Tailwind CSS and CSS animations** for layout and motion.
 - **Playwright, ESLint, and Prettier** for browser checks and code quality.
 - **Vercel** for hosting, with **GitHub Actions** for automated checks.
+- **Security headers** restrict resources to the site's own origin in production
+  and prevent other sites from framing its pages.
 
 The games are separate projects with their own builds and technology.
+
+## Run locally
+
+Playroom uses **Node 22** (pinned in `.nvmrc`) and **npm** only. `package-lock.json`
+is the lockfile that CI and Vercel install from. pnpm refuses to run here, and
+other package managers' lockfiles are git-ignored.
+
+```sh
+nvm use            # or: fnm use (switches to Node 22)
+npm ci             # exact versions from package-lock.json
+npm run dev        # http://localhost:3000
+```
+
+Checks, builds, browser tests, and Windows troubleshooting are in
+[Development & deployment](docs/DEPLOYING.md).
 
 ## Credits
 
 - Casey Nguyen — creator of Playroom,
-  ACI: Series 1, Multi Player Obby, and Moon Sweeper.
+  Clean The Moon!, ACI: Series 1, and Multi Player Obby.
   [GitHub](https://github.com/ceenguyen05) ·
   [LinkedIn](https://www.linkedin.com/in/caseynguyen2327)
 - **Trea Edwards** — creator of the Devil 2 browser project.

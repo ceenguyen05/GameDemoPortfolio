@@ -19,8 +19,10 @@ async function startClock(page: Page, path: string) {
   await page.locator(".hero-preview").scrollIntoViewIfNeeded();
   await readyPreview(page);
   await page.clock.pauseAt(new Date(Date.now() + 1000));
+  // The first preview is the game's cover (the featured game's on the home page).
   await page
-    .getByRole("button", { name: "01: preview Startup / ACI HQ" })
+    .locator(".hero-preview")
+    .getByRole("button", { name: /^01: preview / })
     .click();
   await readyPreview(page);
   // Leaving hover starts a fresh full interval, independent of page-load time.
@@ -71,7 +73,7 @@ test("hover and keyboard focus pause previews; scrolling resumes normal cycling"
   await expect(counter).toHaveText("02 / 06");
   await readyPreview(page);
   const number = preview.getByRole("button", {
-    name: "02: preview ACI HQ / Loading yard",
+    name: "02: preview Landing Apron / Third person",
   });
   await page.keyboard.press("Tab");
   await number.focus();
@@ -206,9 +208,7 @@ test("every preview control fits a 320px touch screen and pause works on mobile"
       );
     }
     await preview.getByRole("button", { name: "Pause slideshow" }).tap();
-    await preview
-      .getByRole("button", { name: "06: preview Zombies / First wave" })
-      .tap();
+    await preview.getByRole("button", { name: /^06: preview / }).tap();
     await readyPreview(page);
     await page.clock.runFor(10000);
     await expect(preview.locator(".preview-counter")).toHaveText("06 / 06");

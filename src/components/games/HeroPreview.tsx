@@ -166,7 +166,9 @@ export function HeroPreview({
           alt={active.alt}
           fill
           preload={isFirstPaint}
-          loading={previous !== null ? "eager" : undefined}
+          // Never lazy: on tall screens the homepage spotlight is the largest
+          // image in the first view (its LCP), even though it isn't preloaded.
+          loading="eager"
           fetchPriority={isFirstPaint ? "high" : "auto"}
           quality={60}
           sizes={SIZES}

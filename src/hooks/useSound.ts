@@ -6,6 +6,7 @@ const CHANGE_EVENT = "casey-games-sound-change";
 
 /** Used when localStorage is unavailable (private mode, blocked storage). */
 let memoryEnabled = false;
+let sessionOnly = false;
 
 function subscribe(onChange: () => void) {
   window.addEventListener(CHANGE_EVENT, onChange);
@@ -17,9 +18,9 @@ function subscribe(onChange: () => void) {
 }
 
 function readEnabled(): boolean {
+  if (sessionOnly) return memoryEnabled;
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored === null ? memoryEnabled : stored === "on";
+    return localStorage.getItem(STORAGE_KEY) === "on";
   } catch {
     return memoryEnabled;
   }
@@ -74,8 +75,9 @@ export function useSound() {
     memoryEnabled = !enabled;
     try {
       localStorage.setItem(STORAGE_KEY, memoryEnabled ? "on" : "off");
+      sessionOnly = false;
     } catch {
-      /* Storage unavailable: the in-memory value lasts for this page view. */
+      sessionOnly = true;
     }
     window.dispatchEvent(new Event(CHANGE_EVENT));
   };

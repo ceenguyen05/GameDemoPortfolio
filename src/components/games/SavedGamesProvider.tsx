@@ -1,5 +1,10 @@
 "use client";
-import { useMemo, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useSyncExternalStore,
+} from "react";
 
 const KEY = "playroom-saved-games";
 const EVENT = "playroom-saved-games-change";
@@ -25,29 +30,38 @@ function subscribe(update: () => void) {
     window.removeEventListener("storage", storage);
   };
 }
-function parse(raw: string): string[] {
+function readPicks(raw: string, slugs: ReadonlyMap<string, string>): string[] {
   try {
     const value: unknown = JSON.parse(raw);
-    return Array.isArray(value)
-      ? [
-          ...new Set(
-            value.filter(
-              (item): item is string =>
-                typeof item === "string" &&
-                /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item),
-            ),
-          ),
-        ].slice(0, 200)
-      : [];
+    const picks = new Set<string>();
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const slug = slugs.get(item);
+        if (slug) picks.add(slug);
+      }
+    }
+    return [...picks];
   } catch {
     return [];
   }
 }
-export function useSavedGames() {
+const SavedGames = createContext<{
+  saved: string[];
+  toggle: (slug: string) => void;
+  sessionOnly: boolean;
+} | null>(null);
+
+export function SavedGamesProvider({
+  slugs,
+  children,
+}: {
+  slugs: ReadonlyMap<string, string>;
+  children: React.ReactNode;
+}) {
   const raw = useSyncExternalStore(subscribe, snapshot, () => "[]");
-  const saved = useMemo(() => parse(raw), [raw]);
+  const saved = useMemo(() => readPicks(raw, slugs), [raw, slugs]);
   function toggle(slug: string) {
-    const current = parse(snapshot());
+    const current = readPicks(snapshot(), slugs);
     memory = JSON.stringify(
       current.includes(slug)
         ? current.filter((item) => item !== slug)
@@ -61,5 +75,13 @@ export function useSavedGames() {
     }
     window.dispatchEvent(new Event(EVENT));
   }
-  return { saved, toggle, sessionOnly };
+  return (
+    <SavedGames value={{ saved, toggle, sessionOnly }}>{children}</SavedGames>
+  );
+}
+
+export function useSavedGames() {
+  const picks = useContext(SavedGames);
+  if (!picks) throw new Error("Saved games require a SavedGamesProvider");
+  return picks;
 }

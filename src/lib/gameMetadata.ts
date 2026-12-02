@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { Game } from "@/types/game";
+import { baseOpenGraph } from "@/lib/siteConfig";
 
 /** Per-game metadata. The OG/Twitter image comes from games/[slug]/opengraph-image. */
 export function gameMetadata(game: Game): Metadata {
@@ -23,7 +24,7 @@ export function gameMetadata(game: Game): Metadata {
     description,
     alternates: { canonical: path },
     openGraph: {
-      type: "website",
+      ...baseOpenGraph,
       url: path,
       title: game.title,
       description,

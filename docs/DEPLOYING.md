@@ -6,23 +6,28 @@ preview URL. No GitHub workflow deploys anything; CI only checks.
 
 ## Before pushing
 
-Run the checks before pushing:
+Use Node 22 (`nvm use` or `fnm use`) and a clean `npm ci` install, as in the
+[README](../README.md#run-locally). Then run the checks:
 
 ```sh
 npm run lint
 npm run typecheck
 npm run format:check
+npm audit --audit-level=high
 npm test
 npm run build
 npm run test:browser
 npm run check:links
 ```
 
-The browser suite starts an isolated production server; set TEST_PORT if 3100 is occupied. CI installs Chromium; local checks use Google Chrome.
+The browser suite starts an isolated production server. Set `TEST_PORT` if 3100 is occupied.
+Local checks use Google Chrome plus the Firefox and WebKit builds installed with
+`npx playwright install firefox webkit`. CI uses Playwright Chromium for the full
+suite and repeats layout and interaction checks in desktop Firefox and mobile WebKit.
 
 GitHub CI and Vercel's Git deploy start independently on a push. A failing CI job does not automatically prevent Vercel from publishing the same commit. Use a preview branch and required checks before merging when you need that gate. No push or deployment is performed by the local checks.
 
-After deployment, verify the ACI title-screen cover in the homepage deck, spotlight, library, and game page; six gallery captures; and Play now opening the live game in a new tab. Vercel/Next.js generates image variants from the committed WebP assets.
+After deployment, verify that Clean The Moon! leads the homepage deck, spotlight, and library; both live games show six gallery captures; Play now opens each game in a new tab; `/games/moon-sweeper` redirects to `/games/clean-the-moon`; "Copy game link" copies a link that opens; and the security headers are present (see [Security headers](#security-headers)). Vercel/Next.js generates image variants from the committed WebP assets.
 
 References: [Vercel Git deployments](https://vercel.com/docs/deployments/git) and
 [project architecture decisions](DECISIONS.md).
@@ -63,7 +68,8 @@ Then **Deployments → ⋯ → Redeploy** the latest commit. The build log shoul
 2. Framework: **Next.js**. It's auto-detected, and `vercel.json` pins it either way.
    Leave root, build, output, and install at their defaults.
 3. **Settings → Git → Production Branch:** `main`.
-4. Deploy, then check `/`, `/makers`, `/games/aci-series-1`, and `/play/aci-series-1`.
+4. Deploy, then check `/`, `/makers`, `/games/clean-the-moon`, `/games/aci-series-1`,
+   `/play/clean-the-moon`, and `/play/aci-series-1`.
 
 No environment variables are required. For a custom domain, add it under
 **Settings → Domains**, then set `NEXT_PUBLIC_SITE_URL=https://your-domain` so
@@ -82,15 +88,28 @@ production origin, so previews never compete in search.
 `next.config.ts` generates one redirect per **live** game from `src/content/games.ts`
 at build time:
 
+- `/play/clean-the-moon` → **307 Temporary Redirect** → `https://cleanthemoon.vercel.app/`
 - `/play/aci-series-1` → **307 Temporary Redirect** → `https://aci-series1.vercel.app/`
 - Temporary on purpose: browsers don't cache it, so changing a game's `playUrl` and
   redeploying moves every shared link.
 - Games that aren't live get no redirect. Any unknown `/play/...` path falls through
   to the site's 404 page, which links back to the library.
 - `robots.txt` disallows `/play/` so crawlers index game pages, not redirects.
+- A renamed game lists its old slugs in `formerSlugs`. Those `/games/<old-slug>` pages
+  get a **308 Permanent Redirect** to the current page, e.g. `/games/moon-sweeper` →
+  `/games/clean-the-moon`.
 
 On the site itself, every **Play now** button is a real link to the game's own URL
 and opens it in a new tab. Middle-click and "Open in new tab" work as usual.
+
+## Security headers
+
+Every response carries the headers from `src/lib/securityHeaders.ts` (see
+[DECISIONS.md](DECISIONS.md#engineering)); Vercel adds HSTS. After a deploy,
+`curl -sI https://playroom-inc.vercel.app/` should list `content-security-policy`,
+`x-frame-options: DENY`, and `x-content-type-options: nosniff`. Adding anything that
+loads from another origin (analytics, embeds, remote images) needs a matching CSP
+allowance there, or the browser checks fail on the console error.
 
 ## Protect `main`
 
@@ -104,10 +123,11 @@ After CI has run once on GitHub:
 
 ## What the workflows do
 
-- **`ci.yml`** (push to `main`, PRs): `npm ci`, lint, typecheck, format check, unit
-  tests, build, Chromium installation, and browser interaction checks. The live external-game browser scenario is excluded from the required job; the separate live-link check warns without failing.
-- **`lighthouse.yml`** (PRs): builds, starts the site, audits `/`, `/makers`, and
-  `/games/aci-series-1` three times on mobile, and warns below 95. It uploads reports
+- **`ci.yml`** (push to `main`, PRs): `npm ci`, a dependency audit that fails on high
+  or critical advisories, lint, typecheck, format check, unit
+  tests, build, browser installation, and browser interaction checks. The live external-game browser scenario is excluded from the required job; the separate live-link check warns without failing.
+- **`lighthouse.yml`** (PRs): builds, starts the site, audits `/`, `/makers`,
+  `/games/clean-the-moon`, and `/games/aci-series-1` three times on mobile, and warns below 95. It uploads reports
   to temporary public storage and links them in the job summary.
 
 CI uses `npm ci` because a fresh runner has nothing to lock files, and `npm ci` fails
@@ -122,6 +142,17 @@ loudly if `package-lock.json` drifts from `package.json`. Locally, use `npm inst
 - **`npm run dev` can't find `next`.** `node_modules` is incomplete (often from the
   above). Run `npm install` again.
 - **Port 3000 is busy.** `npm run dev -- -p 3001`.
+- **"Unsupported engine: wanted node 22.x".** The terminal is on another Node version
+  (for example a game repo's Node 26). Run `nvm use` or `fnm use` here; `.nvmrc` pins 22.
+- **Ran `pnpm` or `yarn` by mistake.** They ignore `package-lock.json`, install
+  different versions, and rearrange `node_modules`. Stop the dev server, delete
+  `node_modules` and any `pnpm-lock.yaml`, `pnpm-workspace.yaml`, or `yarn.lock`,
+  then run `npm ci`. The `packageManager` field in `package.json` makes pnpm refuse
+  to run here.
+- **`node_modules` breaks again right after `npm ci` succeeds** (`npm ls` reports
+  `invalid`, or the npm log shows `TAR_ENTRY_ERROR ENOENT`). Another install ran in
+  this folder at the same time, such as an editor extension or a second coding
+  agent. Let it finish, then run `npm ci` once with nothing else installing.
 
 ## Local release verification: November 10, 2026
 
@@ -156,3 +187,26 @@ browser scenario; external game availability is checked separately as advisory.
 - The performance measurements above remain historical; Lighthouse was not rerun
   for this final revision. Its advisory 95 performance target remains a follow-up.
   No commit, push, or remote deployment was performed during this verification.
+
+## Local release verification: December 2, 2026
+
+Clean The Moon! release, security hardening, and the pre-commit review.
+
+- Clean `npm ci` on Node 22 (npm 10.9.3): no invalid packages, and `npm audit`
+  reports zero vulnerabilities. Workflow YAML parses; the pinned action SHAs match
+  the `actions/checkout` v7.0.1, `actions/setup-node` v7.2.0, and `actions/cache`
+  v6.1.0 release tags.
+- Lint, TypeScript, formatting, all 22 unit tests, catalog/asset validation (4 games),
+  and the production build passed.
+- All 72 browser scenarios passed against an isolated production server: Chrome for
+  the full suite, plus desktop Firefox and mobile WebKit. Every page fits from 320×568
+  to 3840×2160, including landscape phones and the 901px and 1024px breakpoints, with
+  no console errors or CSP violations. Six documentation screenshots were regenerated.
+- A crawl of every page found no broken internal links, section anchors, or images,
+  and every external link opens in a new tab with `noopener`. `/games/moon-sweeper`
+  redirects (308) to `/games/clean-the-moon`. Both live game links returned HTTP 200.
+- Mobile Lighthouse, local lab runs: accessibility, best practices, and SEO 100 on `/`,
+  `/makers`, `/games/clean-the-moon`, and `/games/aci-series-1`; layout shift 0;
+  performance 72–83, limited by main-thread blocking time on this machine. The
+  advisory 95 performance target remains a follow-up.
+- No commit, push, or remote deployment was performed during this verification.

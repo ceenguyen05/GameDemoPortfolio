@@ -42,4 +42,4 @@ Run the release checks in [DEPLOYING.md](DEPLOYING.md). Maker coverage lives in
 keyboard disclosures, navigation, 320–1440px layouts, reduced motion, no-JavaScript
 content, and search/social metadata. `npm run screenshots` refreshes the desktop
 and mobile maker screenshots alongside the existing homepage captures:
-[desktop](screenshot-makers-desktop.png) and [mobile](screenshot-makers-mobile.png).
+[desktop](images/screenshot-makers-desktop.png) and [mobile](images/screenshot-makers-mobile.png).

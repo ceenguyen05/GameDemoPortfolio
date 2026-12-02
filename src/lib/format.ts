@@ -1,3 +1,5 @@
+import { createElement, type ReactNode } from "react";
+
 const dateFormat = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
   month: "short",
@@ -20,8 +22,20 @@ export function hostname(url: string): string {
   return new URL(url).hostname;
 }
 
-/** "https://github.com/ceenguyen05/ACI-Series1" → "github.com/ceenguyen05/ACI-Series1" */
+/**
+ * "https://github.com/ceenguyen05/ACI-Series1" → "github.com/ceenguyen05/ACI-Series1".
+ * Keeps a non-default port ("localhost:3000/play/x"), so local links display as they work.
+ */
 export function displayUrl(url: string): string {
-  const { hostname: host, pathname } = new URL(url);
+  const { host, pathname } = new URL(url);
   return `${host}${pathname === "/" ? "" : pathname}`;
+}
+
+/** Lets long URLs wrap after each slash instead of mid-word. */
+export function breakAtSlashes(text: string): ReactNode[] {
+  return text
+    .split("/")
+    .flatMap((part, index) =>
+      index === 0 ? [part] : ["/", createElement("wbr", { key: index }), part],
+    );
 }

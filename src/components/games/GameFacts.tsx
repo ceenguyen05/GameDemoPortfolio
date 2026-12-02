@@ -1,24 +1,14 @@
 import type { Game } from "@/types/game";
 import { Arrow } from "@/components/ui/Arrow";
 import { Tag } from "@/components/ui/Tag";
-import { siteConfig } from "@/lib/siteConfig";
-import { displayUrl, formatDate } from "@/lib/format";
-
-/** Lets long URLs wrap after each slash instead of mid-word. */
-function breakAtSlashes(text: string): React.ReactNode[] {
-  return text
-    .split("/")
-    .flatMap((part, index) =>
-      index === 0 ? [part] : ["/", <wbr key={index} />, part],
-    );
-}
+import { ShareLink } from "@/components/games/ShareLink";
+import { breakAtSlashes, displayUrl, formatDate } from "@/lib/format";
 
 type Row = { term: string; value: React.ReactNode };
 type MaybeRow = Row | false | "" | null | undefined;
 
 /** The game page's fact sheet. Rows without data are left out, not filled with "TBA". */
 export function GameFacts({ game }: { game: Game }) {
-  const shareUrl = `${siteConfig.url}/play/${game.slug}`;
   const candidates: MaybeRow[] = [
     { term: "Status", value: <Tag status={game.status} /> },
     game.genre.length > 0 && { term: "Genre", value: game.genre.join(", ") },
@@ -67,17 +57,7 @@ export function GameFacts({ game }: { game: Game }) {
     },
     game.status === "live" && {
       term: "Share link",
-      value: (
-        <a
-          href={`/play/${game.slug}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="font-mono text-xs underline decoration-line-strong underline-offset-4 hover:decoration-ink"
-        >
-          {breakAtSlashes(displayUrl(shareUrl))}
-          <span className="sr-only"> (opens the game in a new tab)</span>
-        </a>
-      ),
+      value: <ShareLink slug={game.slug} />,
     },
   ];
   const rows = candidates.filter((row): row is Row => Boolean(row));

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/layout/PageShell";
 import { MakersView } from "@/components/views/MakersView";
+import { baseOpenGraph } from "@/lib/siteConfig";
 
 const description =
   "Meet the makers behind Playroom's browser games. Explore their backgrounds, engineering work, and the games they are building.";
@@ -9,6 +10,7 @@ export const metadata: Metadata = {
   description,
   alternates: { canonical: "/makers" },
   openGraph: {
+    ...baseOpenGraph,
     title: "The makers",
     description,
     url: "/makers",

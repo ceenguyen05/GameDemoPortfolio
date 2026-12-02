@@ -27,6 +27,11 @@ export type ChangelogEntry = {
 
 type GameBase = {
   slug: string;
+  /**
+   * Slugs this game was published under before a rename. Their /games/ pages
+   * redirect permanently to the current slug, so shared links keep working.
+   */
+  formerSlugs?: string[];
   /** Shared maker identity used by game credits and the /makers directory. */
   developer: Developer;
   title: string;

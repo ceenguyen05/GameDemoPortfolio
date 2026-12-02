@@ -13,7 +13,7 @@ test("every game is credited once and a maker's games are grouped by stable slug
       credits.map((g) => g.slug),
     ]),
     [
-      ["casey-nguyen", ["aci-series-1", "untitled-obby", "moon-sweeper"]],
+      ["casey-nguyen", ["clean-the-moon", "aci-series-1", "untitled-obby"]],
       ["trea-edwards", ["devil-game"]],
     ],
   );

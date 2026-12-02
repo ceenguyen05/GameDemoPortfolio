@@ -1,5 +1,14 @@
 # Dependencies
 node_modules/
+# This project uses npm (package-lock.json). Other package managers' files
+# must never be committed: Vercel picks its installer from the lockfile.
+pnpm-lock.yaml
+pnpm-workspace.yaml
+yarn.lock
+.yarnrc.yml
+.pnp.*
+bun.lock
+bun.lockb
 # Next.js output
 .next/
 out/
@@ -8,7 +17,7 @@ build/
 .vercel/
 # Environment
 .env
-.env*.local
+.env.*
 !.env.example
 # TypeScript
 *.tsbuildinfo

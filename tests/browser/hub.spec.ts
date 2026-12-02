@@ -2,33 +2,30 @@ import { test, expect } from "@playwright/test";
 import { open, trackConsole } from "./helpers";
 
 const ACI = "https://aci-series1.vercel.app/";
-const PAGES = [
-  "/",
-  "/about",
-  "/makers",
-  "/games/aci-series-1",
-  "/games/devil-game",
-  "/games/untitled-obby",
-  "/games/moon-sweeper",
-];
+const MOON = "https://cleanthemoon.vercel.app/";
 
 test("Play links are real anchors to the live game in a new tab", async ({
   page,
 }) => {
   await open(page, "/");
-  const play = page.getByRole("link", { name: /^Play now: ACI: Series 1/ });
-  await expect(play).toHaveCount(2); // featured hero + library row
-  for (const link of await play.all()) {
-    await expect(link).toHaveAttribute("href", ACI);
-    await expect(link).toHaveAttribute("target", "_blank");
-    await expect(link).toHaveAttribute("rel", /noopener/);
-    await expect(link).toHaveAccessibleName(
-      "Play now: ACI: Series 1 (opens in a new tab)",
-    );
+  for (const [title, href, count] of [
+    ["Clean The Moon!", MOON, 2], // featured hero + library row
+    ["ACI: Series 1", ACI, 1], // library row
+  ] as const) {
+    const play = page.getByRole("link", { name: `Play now: ${title}` });
+    await expect(play).toHaveCount(count);
+    for (const link of await play.all()) {
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", /noopener/);
+      await expect(link).toHaveAccessibleName(
+        `Play now: ${title} (opens in a new tab)`,
+      );
+    }
   }
-  await expect(page.getByText("aci-series1.vercel.app").first()).toBeVisible();
+  await expect(page.getByText("cleanthemoon.vercel.app").first()).toBeVisible();
   // Upcoming games are locked, never links, and use the confirmed display names.
-  for (const title of ["Devil 2", "Multi Player Obby", "Moon Sweeper"]) {
+  for (const title of ["Devil 2", "Multi Player Obby"]) {
     const row = page.locator("li[data-status]", { hasText: title });
     await expect(
       row.getByRole("button", { name: "Coming soon" }),
@@ -40,11 +37,11 @@ test("Play links are real anchors to the live game in a new tab", async ({
 test("library filters show only matching rows", async ({ page }) => {
   await open(page, "/");
   const rows = page.locator("li[data-status]");
-  await page.getByRole("button", { name: "Coming soon 3" }).click();
-  await expect(rows.filter({ visible: true })).toHaveCount(3);
-  await page.getByRole("button", { name: "Live 1" }).click();
-  await expect(rows.filter({ visible: true })).toHaveCount(1);
-  await expect(page.getByRole("status")).toHaveText("Showing 1 game");
+  await page.getByRole("button", { name: "Coming soon 2" }).click();
+  await expect(rows.filter({ visible: true })).toHaveCount(2);
+  await page.getByRole("button", { name: "Live 2" }).click();
+  await expect(rows.filter({ visible: true })).toHaveCount(2);
+  await expect(page.getByRole("status")).toHaveText("Showing 2 games");
   await page.getByRole("button", { name: "All 4" }).click();
   await expect(rows.filter({ visible: true })).toHaveCount(4);
   await expect(
@@ -147,32 +144,45 @@ test("sound toggle persists, and still works with storage blocked", async ({
   await blocked.close();
 });
 
-test("every page fits narrow phones and tablets with reduced motion and logs nothing", async ({
-  page,
-}) => {
-  const problems = trackConsole(page);
-  test.setTimeout(60_000);
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const width of [320, 390, 768]) {
-    await page.setViewportSize({ width, height: 780 });
-    for (const path of PAGES) {
-      await open(page, path);
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth - window.innerWidth,
-      );
-      expect(overflow, `${path} at ${width}px`).toBeLessThanOrEqual(0);
-    }
-  }
-  expect(problems).toEqual([]);
-});
-
 test("redirects, 404s, metadata and static resources", async ({
   request,
   page,
 }) => {
+  // Security headers reach pages and static files alike.
+  for (const path of ["/", "/games/clean-the-moon", "/icons/favicon.svg"]) {
+    const headers = (await request.get(path)).headers();
+    expect(headers["content-security-policy"], path).toContain(
+      "frame-ancestors 'none'",
+    );
+    expect(headers["content-security-policy"], path).not.toContain(
+      "unsafe-eval",
+    );
+    expect(headers["x-frame-options"], path).toBe("DENY");
+    expect(headers["x-content-type-options"], path).toBe("nosniff");
+    expect(headers["referrer-policy"], path).toBe(
+      "strict-origin-when-cross-origin",
+    );
+    expect(headers["x-powered-by"], path).toBeUndefined();
+  }
+
   const redirect = await request.get("/play/aci-series-1", { maxRedirects: 0 });
   expect(redirect.status()).toBe(307);
   expect(redirect.headers().location).toBe(ACI);
+  const moon = await request.get("/play/clean-the-moon", { maxRedirects: 0 });
+  expect(moon.status()).toBe(307);
+  expect(moon.headers().location).toBe(MOON);
+  // The placeholder's old address moves permanently to the renamed game.
+  for (const [from, to] of [
+    ["/games/moon-sweeper", "/games/clean-the-moon"],
+    [
+      "/games/moon-sweeper/opengraph-image",
+      "/games/clean-the-moon/opengraph-image",
+    ],
+  ]) {
+    const moved = await request.get(from, { maxRedirects: 0 });
+    expect(moved.status(), from).toBe(308);
+    expect(moved.headers().location, from).toBe(to);
+  }
   for (const path of ["/play/unknown-slug", "/play/devil-game", "/games/nope"])
     expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(
       404,
@@ -188,7 +198,7 @@ test("redirects, 404s, metadata and static resources", async ({
   for (const path of [
     "/opengraph-image",
     "/games/aci-series-1/opengraph-image",
-    "/games/moon-sweeper/opengraph-image",
+    "/games/clean-the-moon/opengraph-image",
     "/robots.txt",
     "/sitemap.xml",
     "/manifest.webmanifest",
@@ -207,8 +217,9 @@ test("redirects, 404s, metadata and static resources", async ({
   expect(html).toContain('rel="manifest"');
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain(
-    "https://playroom-inc.vercel.app/games/moon-sweeper",
+    "https://playroom-inc.vercel.app/games/clean-the-moon",
   );
+  expect(sitemap).not.toContain("moon-sweeper");
 });
 
 test("live: Play opens the game in a new tab; /play redirect lands there", async ({
@@ -243,7 +254,7 @@ test("creator information belongs to the correct game, never the shared hub", as
     ).toHaveCount(0);
     await expect(page.locator('meta[name="author"]')).toHaveCount(0);
   }
-  for (const slug of ["aci-series-1", "untitled-obby", "moon-sweeper"]) {
+  for (const slug of ["clean-the-moon", "aci-series-1", "untitled-obby"]) {
     await open(page, "/games/" + slug);
     await expect(
       page.getByRole("heading", { name: "Casey Nguyen", exact: true }),
@@ -274,24 +285,26 @@ test("featured preview changes with the keyboard and exposes its selection", asy
 }) => {
   await open(page, "/");
   const preview = page.getByRole("button", {
-    name: "02: preview ACI HQ / Loading yard",
+    name: "02: preview Landing Apron / Third person",
   });
   await preview.focus();
   await page.keyboard.press("Enter");
   await expect(preview).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("ArrowRight");
   await expect(
-    page.getByRole("button", { name: "03: preview ACI HQ / Assembly line" }),
+    page.getByRole("button", {
+      name: "03: preview Landing Apron / Fresh-swept lane",
+    }),
   ).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await expect(page.locator(".hero-preview figcaption")).toHaveText(
-    "ACI HQ / Loading yard",
+    "Landing Apron / Third person",
   );
   await expect(
     page.locator(".hero-preview img.preview-current"),
-  ).toHaveAttribute("alt", /loading yard/);
+  ).toHaveAttribute("alt", /sweeping the Landing Apron/);
   await page
-    .getByRole("button", { name: "01: preview Startup / ACI HQ" })
+    .getByRole("button", { name: "01: preview Photo mode / Outpost Boreal" })
     .click();
   await expect(preview).toHaveAttribute("aria-pressed", "false");
 });
@@ -299,14 +312,22 @@ test("featured preview changes with the keyboard and exposes its selection", asy
 test("sharing copies the game page and offers a fallback when clipboard access fails", async ({
   page,
   context,
+  baseURL,
+  request,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await open(page, "/games/aci-series-1");
-  await page.getByRole("button", { name: "Copy game link" }).click();
-  await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    "https://playroom-inc.vercel.app/games/aci-series-1",
-  );
+  // The copied link is the address being browsed (here the local test server),
+  // so it opens this exact page even before it is deployed to production.
+  for (const slug of ["clean-the-moon", "aci-series-1"]) {
+    await open(page, `/games/${slug}`);
+    await page.getByRole("button", { name: "Copy game link" }).click();
+    await expect(
+      page.getByRole("button", { name: "Link copied" }),
+    ).toBeVisible();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toBe(`${baseURL}/games/${slug}`);
+    expect((await request.get(copied)).status(), copied).toBe(200);
+  }
   await open(page, "/games/devil-game");
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", {
@@ -320,9 +341,7 @@ test("sharing copies the game page and offers a fallback when clipboard access f
   );
   await page.getByRole("button", { name: "Copy game link" }).click();
   const fallback = page.getByRole("textbox", { name: "Game page link" });
-  await expect(fallback).toHaveValue(
-    "https://playroom-inc.vercel.app/games/devil-game",
-  );
+  await expect(fallback).toHaveValue(`${baseURL}/games/devil-game`);
   await fallback.focus();
   expect(
     await fallback.evaluate(
@@ -360,10 +379,10 @@ test("every cover in the deck can be reached by moving across it", async ({
     return raised;
   };
   const order = [
+    "Explore Clean The Moon!",
     "Explore ACI: Series 1",
     "Explore Devil 2",
     "Explore Multi Player Obby",
-    "Explore Moon Sweeper",
   ];
   expect(await sweep(box.x + 20, box.x + box.width - 20)).toEqual(order);
   expect(await sweep(box.x + box.width - 20, box.x + 20)).toEqual(
@@ -384,7 +403,10 @@ test("source and share links on a game page open in a new tab", async ({
   );
   await expect(source).toHaveAttribute("target", "_blank");
   await expect(source).toHaveAttribute("rel", /noopener/);
-  const maker = page.getByRole("link", { name: "GitHub", exact: true });
+  const maker = page.getByRole("link", {
+    name: "GitHub (opens in a new tab)",
+    exact: true,
+  });
   await expect(maker).toHaveAttribute("target", "_blank");
 });
 
@@ -409,11 +431,15 @@ test("saved picks persist and follow the visitor between the library and game pa
   page,
 }) => {
   await open(page, "/");
-  await page
-    .getByRole("button", { name: "Save for later: Moon Sweeper", exact: true })
+  const tile = page.locator("li[data-slug='clean-the-moon']");
+  await tile
+    .getByRole("button", {
+      name: "Save for later: Clean The Moon!",
+      exact: true,
+    })
     .click();
   await expect(
-    page.getByRole("button", { name: "Saved: Moon Sweeper", exact: true }),
+    tile.getByRole("button", { name: "Saved: Clean The Moon!", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: /^Saved 1$/ }).click();
   await expect(
@@ -421,20 +447,19 @@ test("saved picks persist and follow the visitor between the library and game pa
   ).toHaveCount(1);
   await expect(
     page.locator("li[data-status]").filter({ visible: true }),
-  ).toContainText("Moon Sweeper");
+  ).toContainText("Clean The Moon!");
   await page.reload();
   await expect(
-    page.getByRole("button", { name: "Saved: Moon Sweeper", exact: true }),
+    tile.getByRole("button", { name: "Saved: Clean The Moon!", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
-  await page
-    .locator("li[data-slug='moon-sweeper']")
-    .getByRole("link", { name: "Moon Sweeper", exact: true })
+  await tile
+    .getByRole("link", { name: "Clean The Moon!", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Saved: Moon Sweeper", exact: true }),
+    page.getByRole("button", { name: "Saved: Clean The Moon!", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
   await page
-    .getByRole("button", { name: "Saved: Moon Sweeper", exact: true })
+    .getByRole("button", { name: "Saved: Clean The Moon!", exact: true })
     .click();
   await open(page, "/");
   await page.getByRole("button", { name: /^Saved 0$/ }).click();
@@ -496,7 +521,7 @@ test("saved filters ignore stale or malformed storage entries", async ({
   await page.addInitScript(() =>
     localStorage.setItem(
       "playroom-saved-games",
-      '["unknown-game",null,123,"moon-sweeper","moon-sweeper"]',
+      '["unknown-game",null,123,"moon-sweeper","clean-the-moon","clean-the-moon"]',
     ),
   );
   await open(page, "/");
@@ -508,6 +533,48 @@ test("saved filters ignore stale or malformed storage entries", async ({
     );
   });
   await expect(page.getByRole("button", { name: /^Saved 0$/ })).toBeVisible();
+});
+
+test("a saved game survives a slug change and can be removed", async ({
+  page,
+}) => {
+  await open(page, "/");
+  await page.evaluate(() =>
+    localStorage.setItem("playroom-saved-games", '["moon-sweeper"]'),
+  );
+  await page.reload();
+  await page.getByRole("button", { name: "Saved 1", exact: true }).click();
+  const saved = page.getByRole("button", {
+    name: "Saved: Clean The Moon!",
+    exact: true,
+  });
+  await expect(saved).toHaveAttribute("aria-pressed", "true");
+  await saved.click();
+  await expect(
+    page.getByRole("button", { name: "Saved 0", exact: true }),
+  ).toBeFocused();
+  expect(
+    await page.evaluate(() => localStorage.getItem("playroom-saved-games")),
+  ).toBe("[]");
+});
+
+test("sound can be muted when an existing preference becomes read-only", async ({
+  page,
+}) => {
+  await open(page, "/");
+  await page.evaluate(() => {
+    localStorage.setItem("casey-games-sound", "on");
+    window.dispatchEvent(
+      new StorageEvent("storage", { key: "casey-games-sound" }),
+    );
+    Storage.prototype.setItem = () => {
+      throw new DOMException("Storage full", "QuotaExceededError");
+    };
+  });
+  const sound = page.getByRole("button", { name: "UI sounds" });
+  await expect(sound).toHaveAttribute("aria-pressed", "true");
+  await sound.click();
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
 });
 
 test("quick look is keyboard accessible and keeps live launches separate from upcoming games", async ({
@@ -608,13 +675,13 @@ test("quick look fits narrow phones", async ({ page }) => {
   const problems = trackConsole(page);
   await open(page, "/");
   await expect(
-    page.getByRole("dialog", { name: "Moon Sweeper", exact: true }),
+    page.getByRole("dialog", { name: "Clean The Moon!", exact: true }),
   ).toHaveCount(0);
   await page
-    .getByRole("button", { name: "Quick look: Moon Sweeper", exact: true })
+    .getByRole("button", { name: "Quick look: Clean The Moon!", exact: true })
     .click();
   const dialog = page.getByRole("dialog", {
-    name: "Moon Sweeper",
+    name: "Clean The Moon!",
     exact: true,
   });
   await expect(dialog).toBeVisible();
@@ -628,48 +695,157 @@ test("quick look fits narrow phones", async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-test("ACI captures appear across the collection and all six gallery images load", async ({
+for (const [slug, title, featured] of [
+  ["clean-the-moon", "Clean The Moon!", true],
+  ["aci-series-1", "ACI: Series 1", false],
+] as const) {
+  test(`${title} captures appear across the collection and all six gallery images load`, async ({
+    page,
+  }) => {
+    await open(page, "/");
+    const cover = new RegExp(`url=%2Fgames%2F${slug}%2Fcover.webp`);
+    await expect(
+      page.locator(`.deck-card[href="/games/${slug}"] img`),
+    ).toHaveAttribute("src", cover);
+    if (featured)
+      await expect(
+        page.locator(".hero-preview img.preview-current"),
+      ).toHaveAttribute("src", cover);
+    const tile = page.locator(`[data-slug="${slug}"]`);
+    await expect(tile.locator("img.tile-cover")).toHaveAttribute("src", cover);
+    await expect(tile.locator("img.tile-alternate")).toHaveAttribute(
+      "src",
+      /screenshot-01.webp/,
+    );
+    await page
+      .getByRole("button", { name: `Quick look: ${title}`, exact: true })
+      .click();
+    await expect(page.getByRole("dialog").locator("img")).toHaveAttribute(
+      "src",
+      cover,
+    );
+    await page.keyboard.press("Escape");
+    await page.locator(`.deck-card[href="/games/${slug}"]`).click();
+    await expect(page).toHaveURL(new RegExp(`games/${slug}$`));
+    await expect(
+      page.locator(".hero-preview img.preview-current"),
+    ).toHaveAttribute("src", cover);
+    await expect(page.getByRole("button", { name: /^Enlarge: / })).toHaveCount(
+      6,
+    );
+    const images = page
+      .getByRole("button", { name: /^Enlarge: / })
+      .locator("img");
+    for (const img of await images.all()) {
+      await img.scrollIntoViewIfNeeded();
+      await expect(img).toBeVisible();
+      expect(
+        await img.evaluate(async (el: HTMLImageElement) => {
+          await el.decode();
+          return el.naturalWidth > 0;
+        }),
+      ).toBe(true);
+    }
+  });
+}
+
+test("un-saving from quick look under the Saved filter keeps the dialog usable and the page live", async ({
+  page,
+}) => {
+  const problems = trackConsole(page);
+  await open(page, "/");
+  await page
+    .locator("li[data-slug='clean-the-moon']")
+    .getByRole("button", { name: "Save for later: Clean The Moon!" })
+    .click();
+  const savedFilter = page.getByRole("button", { name: /^Saved 1$/ });
+  await savedFilter.click();
+  await page
+    .getByRole("button", { name: "Quick look: Clean The Moon!", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", {
+    name: "Clean The Moon!",
+    exact: true,
+  });
+  await dialog
+    .getByRole("button", { name: "Saved: Clean The Moon!", exact: true })
+    .click();
+  // The tile is now hidden by the filter, but its dialog must stay on screen.
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: /Close/ }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Saved 0$/ })).toBeFocused();
+  // Nothing is left inert: the empty state's button works by pointer.
+  await page.getByRole("button", { name: "Explore all games" }).click();
+  await expect(
+    page.locator("li[data-status]").filter({ visible: true }),
+  ).toHaveCount(4);
+  expect(problems).toEqual([]);
+});
+
+test("Explore all games keeps keyboard focus in the library", async ({
   page,
 }) => {
   await open(page, "/");
-  const cover = /url=%2Fgames%2Faci-series-1%2Fcover.webp/;
-  await expect(
-    page.locator('.deck-card[href="/games/aci-series-1"] img'),
-  ).toHaveAttribute("src", cover);
-  await expect(
-    page.locator(".hero-preview img.preview-current"),
-  ).toHaveAttribute("src", cover);
-  const tile = page.locator('[data-slug="aci-series-1"]');
-  await expect(tile.locator("img.tile-cover")).toHaveAttribute("src", cover);
-  await expect(tile.locator("img.tile-alternate")).toHaveAttribute(
-    "src",
-    /screenshot-01.webp/,
-  );
+  await page.getByRole("button", { name: /^Saved 0$/ }).click();
+  await page.getByRole("button", { name: "Explore all games" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: /^All 4$/ })).toBeFocused();
+});
+
+test("lightbox arrows still work after clicking the image", async ({
+  page,
+}) => {
+  await open(page, "/games/clean-the-moon");
   await page
-    .getByRole("button", { name: "Quick look: ACI: Series 1", exact: true })
-    .click();
-  await expect(page.getByRole("dialog").locator("img")).toHaveAttribute(
-    "src",
-    cover,
-  );
-  await page.keyboard.press("Escape");
-  await page.locator('.deck-card[href="/games/aci-series-1"]').click();
-  await expect(page).toHaveURL(/games\/aci-series-1$/);
-  await expect(
-    page.locator(".hero-preview img.preview-current"),
-  ).toHaveAttribute("src", cover);
-  await expect(page.getByRole("button", { name: /^Enlarge: / })).toHaveCount(6);
-  const images = page
     .getByRole("button", { name: /^Enlarge: / })
-    .locator("img");
-  for (const img of await images.all()) {
-    await img.scrollIntoViewIfNeeded();
-    await expect(img).toBeVisible();
-    expect(
-      await img.evaluate(async (el: HTMLImageElement) => {
-        await el.decode();
-        return el.naturalWidth > 0;
-      }),
-    ).toBe(true);
+    .first()
+    .click();
+  const dialog = page.getByRole("dialog");
+  const title = dialog.getByRole("heading");
+  await expect(title).toHaveText("01 — Landing Apron / Third person");
+  await dialog.locator("img").click();
+  await page.keyboard.press("ArrowRight");
+  await expect(title).toHaveText("02 — Landing Apron / Fresh-swept lane");
+  await expect(dialog).toBeVisible();
+});
+
+test("a drag that starts inside a dialog and ends on the backdrop keeps it open", async ({
+  page,
+}) => {
+  await open(page, "/");
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Jump to a game or page" });
+  const search = page.getByRole("textbox", { name: "Search games and pages" });
+  await search.fill("clean the moon");
+  const box = (await search.boundingBox())!;
+  await page.mouse.move(box.x + box.width - 10, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(5, 5, { steps: 5 });
+  await page.mouse.up();
+  await expect(dialog).toBeVisible();
+  await expect(search).toHaveValue("clean the moon");
+  // A real backdrop click still closes it.
+  await page.mouse.click(5, 5);
+  await expect(dialog).toBeHidden();
+});
+
+test("search finds pages by their header names and counts results correctly", async ({
+  page,
+}) => {
+  await open(page, "/");
+  await page.keyboard.press("Control+k");
+  const dialog = page.getByRole("dialog", { name: "Jump to a game or page" });
+  const search = page.getByRole("textbox", { name: "Search games and pages" });
+  for (const [query, label] of [
+    ["the idea", "About the collection"],
+    ["the games", "Game library"],
+  ] as const) {
+    await search.fill(query);
+    await expect(dialog.getByRole("link", { name: label })).toBeVisible();
   }
+  await search.fill("the idea");
+  await expect(dialog.locator("[aria-live]")).toHaveText(
+    "1 result. Highlighted: About the collection.",
+  );
 });

@@ -15,6 +15,7 @@ export function DeveloperLinks({ developer }: { developer: Developer }) {
       {developer.githubUrl && (
         <a href={developer.githubUrl} target="_blank" rel="noopener noreferrer">
           GitHub <Arrow />
+          <span className="sr-only"> (opens in a new tab)</span>
         </a>
       )}
       {developer.linkedinUrl && (
@@ -24,6 +25,7 @@ export function DeveloperLinks({ developer }: { developer: Developer }) {
           rel="noopener noreferrer"
         >
           LinkedIn <Arrow />
+          <span className="sr-only"> (opens in a new tab)</span>
         </a>
       )}
       {developer.email && (
@@ -36,6 +38,7 @@ export function DeveloperLinks({ developer }: { developer: Developer }) {
           rel="noopener noreferrer"
         >
           Website <Arrow />
+          <span className="sr-only"> (opens in a new tab)</span>
         </a>
       )}
     </div>

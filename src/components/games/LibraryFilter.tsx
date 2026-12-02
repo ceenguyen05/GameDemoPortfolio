@@ -1,5 +1,5 @@
 "use client";
-import { useSavedGames } from "@/hooks/useSavedGames";
+import { useSavedGames } from "./SavedGamesProvider";
 import { Bookmark } from "@/components/ui/Bookmark";
 
 import { useEffect, useRef, useState } from "react";
@@ -14,20 +14,18 @@ type Filter = { value: GameStatus; label: string; count: number };
  */
 export function LibraryFilter({
   total,
-  slugs,
   filters,
   children,
 }: {
   total: number;
-  slugs: string[];
   filters: Filter[];
   children: React.ReactNode;
 }) {
   const [filter, setFilter] = useState<"all" | "saved" | GameStatus>("all");
   const list = useRef<HTMLDivElement>(null);
   const savedFilter = useRef<HTMLButtonElement>(null);
+  const allFilter = useRef<HTMLButtonElement>(null);
   const { saved, sessionOnly } = useSavedGames();
-  const savedCount = slugs.filter((slug) => saved.includes(slug)).length;
   useEffect(() => {
     const focused = document.activeElement?.closest<HTMLElement>("[data-slug]");
     for (const tile of list.current?.querySelectorAll<HTMLElement>(
@@ -44,7 +42,7 @@ export function LibraryFilter({
   const options = [
     { value: "all" as const, label: "All", count: total },
     ...filters,
-    { value: "saved" as const, label: "Saved", count: savedCount },
+    { value: "saved" as const, label: "Saved", count: saved.length },
   ];
   const shown = options.find((option) => option.value === filter)?.count ?? 0;
 
@@ -86,7 +84,13 @@ export function LibraryFilter({
         {options.map((option) => (
           <button
             key={option.value}
-            ref={option.value === "saved" ? savedFilter : undefined}
+            ref={
+              option.value === "saved"
+                ? savedFilter
+                : option.value === "all"
+                  ? allFilter
+                  : undefined
+            }
             type="button"
             aria-pressed={filter === option.value}
             onClick={() => setFilter(option.value)}
@@ -111,7 +115,12 @@ export function LibraryFilter({
             <button
               type="button"
               className="browse-button"
-              onClick={() => setFilter("all")}
+              onClick={() => {
+                setFilter("all");
+                // This button unmounts with the empty state; keep keyboard
+                // focus in the library instead of dropping it to the page.
+                allFilter.current?.focus();
+              }}
             >
               Explore all games
             </button>

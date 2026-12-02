@@ -1,20 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import { Dialog } from "@/components/ui/Dialog";
 import { Keycap } from "@/components/ui/Keycap";
 import { useIsMac } from "@/hooks/useIsMac";
 import { CommandLink } from "@/components/command-palette/CommandLink";
 import type { Command } from "@/types/command";
-
-// Motion loads only when the palette first opens.
-const CommandPanel = dynamic(
-  () =>
-    import("@/components/command-palette/CommandPanel").then(
-      (module) => module.CommandPanel,
-    ),
-  { ssr: false },
-);
 
 const groups: { kind: Command["kind"]; title: string }[] = [
   { kind: "launch", title: "Play" },
@@ -96,7 +86,7 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
         labelId="command-title"
       >
         {open && (
-          <CommandPanel>
+          <div className="command-panel">
             <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-1 sm:px-6">
               <h2 id="command-title" className="label text-muted">
                 Jump to a game or page
@@ -189,10 +179,10 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
             </p>
             <p className="sr-only" aria-live="polite">
               {ordered.length
-                ? `${ordered.length} results. Highlighted: ${current?.label}.`
+                ? `${ordered.length} ${ordered.length === 1 ? "result" : "results"}. Highlighted: ${current?.label}.`
                 : "No results."}
             </p>
-          </CommandPanel>
+          </div>
         )}
       </Dialog>
     </>

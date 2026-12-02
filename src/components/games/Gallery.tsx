@@ -73,15 +73,16 @@ export function Gallery({ images }: { images: GameImage[] }) {
         onClose={() => setSelected(null)}
         labelId="lightbox-title"
         className="w-[min(75rem,calc(100%-2rem))]"
+        // On the dialog, not an inner element: clicking the image focuses the
+        // <dialog> itself, and the arrows must still step through images.
+        onKeyDown={(event) => {
+          if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+            event.preventDefault();
+            step(event.key === "ArrowLeft" ? -1 : 1);
+          }
+        }}
       >
-        <div
-          onKeyDown={(event) => {
-            if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-              event.preventDefault();
-              step(event.key === "ArrowLeft" ? -1 : 1);
-            }
-          }}
-        >
+        <div>
           <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-1 sm:px-6">
             <h2 id="lightbox-title" className="label">
               {catalogNumber(index + 1)} — {current.caption}

@@ -4,12 +4,12 @@ import { Arrow } from "@/components/ui/Arrow";
 import { siteConfig } from "@/lib/siteConfig";
 
 /**
- * Copies the game page's public URL. If the clipboard is blocked, shows the
- * link in a field the visitor can select and copy by hand.
+ * Copies the game page's URL. If the clipboard is blocked, shows the link in a
+ * field the visitor can select and copy by hand.
  */
 export function ShareGame({ title, path }: { title: string; path: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "manual">("idle");
-  const url = siteConfig.url + path;
+  const [url, setUrl] = useState(siteConfig.url + path);
 
   // Return to the resting label so the link can be copied again.
   useEffect(() => {
@@ -19,8 +19,13 @@ export function ShareGame({ title, path }: { title: string; path: string }) {
   }, [status]);
 
   async function copy() {
+    // The address this page is actually served from: production, a preview
+    // deploy, or a local server. A hard-coded production origin would hand out
+    // a dead link for any page that isn't live there yet.
+    const link = window.location.origin + path;
+    setUrl(link);
     try {
-      await navigator.clipboard.writeText(url);
+      await navigator.clipboard.writeText(link);
       setStatus("copied");
     } catch {
       setStatus("manual");

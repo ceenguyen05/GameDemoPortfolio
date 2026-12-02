@@ -36,7 +36,8 @@ export function buildCommands(games: Game[]): Command[] {
     {
       id: "library",
       label: "Game library",
-      detail: "Page",
+      // The header calls this page "The games".
+      detail: "Page · The games",
       href: "/#library",
       kind: "page",
     },
@@ -50,7 +51,8 @@ export function buildCommands(games: Game[]): Command[] {
     {
       id: "about",
       label: "About the collection",
-      detail: "Page",
+      // The header calls this page "The idea".
+      detail: "Page · The idea",
       href: "/about",
       kind: "page",
     },

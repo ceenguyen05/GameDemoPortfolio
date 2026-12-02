@@ -11,7 +11,9 @@ export function CoverDeck({ games }: { games: Game[] }) {
   const covers = games.slice(0, 4);
   return (
     <div className="cover-deck-wrap">
-      <div className="deck-orbit" aria-hidden="true" />
+      <div className="deck-background" aria-hidden="true">
+        <div className="deck-orbit" />
+      </div>
       <span className="deck-star" aria-hidden="true">
         <Spark />
       </span>

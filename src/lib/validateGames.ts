@@ -2,6 +2,8 @@ import type { Game } from "../types/game";
 import { contrastRatio } from "./color";
 import { theme } from "./theme";
 
+/** Lowercase words separated by hyphens: game slugs, former slugs, maker slugs. */
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 /** Covers and screenshots must be raster so the image optimizer can resize them. */
 const RASTER = /\.(webp|avif|png|jpe?g)$/i;
@@ -21,8 +23,13 @@ function isHttpsUrl(value: unknown): boolean {
   }
 }
 
+/** A real calendar date. Date.parse rolls "2026-02-31" over to March 3, so round-trip it. */
 function isDate(value: string): boolean {
-  return DATE.test(value) && !Number.isNaN(Date.parse(`${value}T00:00:00Z`));
+  if (!DATE.test(value)) return false;
+  const time = Date.parse(`${value}T00:00:00Z`);
+  return (
+    !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === value
+  );
 }
 
 /**
@@ -31,6 +38,8 @@ function isDate(value: string): boolean {
  */
 export function validateGames(entries: Game[]): Game[] {
   const slugs = new Set<string>();
+  const current = new Set(entries.map((game) => game.slug));
+  const former = new Set<string>();
   for (const game of entries) {
     const fail = (reason: string): never => {
       throw new Error(
@@ -38,14 +47,25 @@ export function validateGames(entries: Game[]): Game[] {
       );
     };
 
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(game.slug))
+    if (!SLUG.test(game.slug))
       fail("slug must be lowercase words separated by hyphens");
     if (slugs.has(game.slug))
       fail("duplicate slug; each game needs a unique slug");
     slugs.add(game.slug);
+    for (const old of game.formerSlugs ?? []) {
+      if (!SLUG.test(old))
+        fail(
+          `formerSlugs "${old}" must be lowercase words separated by hyphens`,
+        );
+      if (current.has(old) || former.has(old))
+        fail(
+          `formerSlugs "${old}" is already in use; a retired slug can only redirect to one game`,
+        );
+      former.add(old);
+    }
 
     if (!game.developer?.name?.trim()) fail("developer.name is required");
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(game.developer.slug ?? ""))
+    if (!SLUG.test(game.developer.slug ?? ""))
       fail("developer.slug must be lowercase words separated by hyphens");
     for (const field of ["githubUrl", "linkedinUrl", "websiteUrl"] as const) {
       const value = game.developer[field];

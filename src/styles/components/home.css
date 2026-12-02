@@ -65,6 +65,7 @@
     height: 440px;
     position: relative;
     isolation: isolate;
+    container-type: inline-size;
   }
   .cover-deck {
     /* Fan geometry. Breakpoints only change these numbers. */
@@ -78,6 +79,12 @@
     display: flex;
     align-items: center;
     justify-content: center;
+  }
+  .deck-background {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+    pointer-events: none;
   }
   .deck-orbit {
     position: absolute;
@@ -270,7 +277,7 @@
 }
 @media (max-width: 1199px) {
   .cover-deck {
-    --step: 60px;
+    --step: min(60px, 10cqw);
     --lift: -25px;
     --grow: 1;
   }

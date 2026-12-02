@@ -43,11 +43,7 @@ export function GameGrid() {
         </p>
       </div>
       <CardLighting />
-      <LibraryFilter
-        total={games.length}
-        filters={filters}
-        slugs={games.map((game) => game.slug)}
-      >
+      <LibraryFilter total={games.length} filters={filters}>
         <ol className="game-tiles" data-reveal="">
           {games.map((game, index) => (
             <GameCard key={game.slug} game={game} position={index + 1} />
