@@ -143,7 +143,7 @@ export const games: Game[] = validateGames([
     ],
   },
 
-  // Names, browser platform and creators confirmed 2026-11-10.
+  // Names, browser platform, creators and coming-soon status confirmed 2026-11-10.
   // TODO(casey): each cover.webp below is concept art rendered from
   // art/covers/<slug>.svg (npm run render:covers). Replace it with a real
   // 1280×720 capture when the game has one, and delete the SVG source.
@@ -154,15 +154,14 @@ export const games: Game[] = validateGames([
     tagline: "A new take. A new tab.",
     description: {
       short:
-        "A browser-first remake with a playable demo. Open it in a new tab and jump in.",
-      long: "Devil 2 is a browser-first remake project by Trea Edwards. The playable demo is available now; launch it in a new tab to try the current build.",
+        "A dark isometric action RPG. Pick a Paladin or Sorcerer, leave the refuge, and clear the Hollow Den.",
+      long: "Choose a Paladin or a Sorcerer and set out from Lantern Refuge into the wilds of Ashen Common. Take Warden Mara's quest, fight through the Hollow Den, level up, and collect loot. Progress saves in your browser.",
     },
     status: "live",
-    genre: [], // TODO(casey): add the genre once it's settled.
+    genre: ["Action RPG"],
     platforms: ["Web browser"],
     controls: [],
     techStack: [],
-    // Launch URL supplied by Trea on 2026-11-11.
     playUrl: "https://test-lemon-pi-19.vercel.app/",
     releaseDate: null,
     accentColor: "#e5484d",
@@ -173,7 +172,30 @@ export const games: Game[] = validateGames([
       width: 1280,
       height: 720,
     },
-    screenshots: [],
+    // Captured from the live demo, December 1, 2026.
+    screenshots: [
+      {
+        src: "/games/devil-game/screenshot-01.webp",
+        alt: "Isometric view of Lantern Refuge: tents, campfires, and a timber palisade",
+        caption: "Ashen Common / Lantern Refuge",
+        width: 1280,
+        height: 720,
+      },
+      {
+        src: "/games/devil-game/screenshot-02.webp",
+        alt: "A Paladin fighting a pack of hollow creatures on the muddy grass outside the refuge",
+        caption: "Ashen Common / Combat",
+        width: 1280,
+        height: 720,
+      },
+      {
+        src: "/games/devil-game/screenshot-03.webp",
+        alt: "Devil 2 title screen with class selection and an armored Paladin holding a sword and shield",
+        caption: "Title / Choose your oath",
+        width: 1920,
+        height: 1080,
+      },
+    ],
   },
   {
     slug: "untitled-obby",

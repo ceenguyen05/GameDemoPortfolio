@@ -16,7 +16,6 @@ behavior are described in [DESIGN.md](DESIGN.md).
   browser-first and coming soon.
 - **ACI: Series 1** is listed at version 1.8.0, as confirmed by Casey, with the existing
   feature list. Its screenshots remain real captures of v1.7.6; see
-origin/main
   [ACI_CAPTURES.md](ACI_CAPTURES.md).
 - **Slugs stay** as `devil-game` and `untitled-obby` even though the titles changed, so
   links already shared keep working.
