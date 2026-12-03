@@ -25,7 +25,8 @@ export const makerProfiles: Record<string, MakerProfile> = {
         entries: [
           {
             title: "ACI: Series 1",
-            detail: "TypeScript / Three.js / Node.js / WebSockets / MySQL",
+            detail:
+              "TypeScript / Three.js / Node.js / WebSockets / Neon (PostgreSQL)",
             description:
               "Built a deterministic 64-tick simulation shared by browser gameplay, headless tests, and an authoritative multiplayer server. Client prediction, matchmaking, bot backfill, and ranked progression support online play. Serializing snapshots once per room reduced server snapshot cost by up to 4.7×, with 320+ tests in the deployment checks.",
           },
