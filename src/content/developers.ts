@@ -16,7 +16,14 @@ export const developers = {
   trea: {
     slug: "trea-edwards",
     name: "Trea Edwards",
-    bio: "Electrical engineer inspired by game development and AI. Creator of the browser-first Devil 2 project.",
-    // TODO(casey): add Trea's public links if he supplies them.
+    bio: "Sustaining and electrical engineer at Applied Concepts, working across electrical engineering, AI, and web applications. Creator of Devil 2, a dark isometric action RPG for the browser.",
+    // Supplied by Casey, December 2, 2026. Devil 2's repository is private, so
+    // the game lists no source link.
+    githubUrl: "https://github.com/64trea",
+    linkedinUrl: "https://www.linkedin.com/in/trea-edwards/",
+    email: "64trea@gmail.com",
   },
 } satisfies Record<string, Developer>;
+
+/** Display order on /makers: as declared above, independent of the featured game. */
+export const makerOrder = Object.values(developers).map(({ slug }) => slug);

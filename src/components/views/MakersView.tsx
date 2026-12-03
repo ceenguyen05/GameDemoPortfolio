@@ -5,6 +5,7 @@ import { Arrow } from "@/components/ui/Arrow";
 import { Spark } from "@/components/ui/Spark";
 import { DeveloperLinks } from "@/components/makers/DeveloperLinks";
 import { games } from "@/content/games";
+import { makerOrder } from "@/content/developers";
 import { makerProfiles } from "@/content/makerProfiles";
 import { getMakers } from "@/lib/makers";
 import { catalogNumber } from "@/lib/format";
@@ -17,8 +18,11 @@ const initials = (name: string) =>
     .slice(0, 2)
     .join("");
 
+/** "Role · Company": a no-break space keeps a wrapped title's separator on the first line. */
+const keepSeparator = (title: string) => title.replaceAll(" · ", "\u00a0· ");
+
 export function MakersView() {
-  const makers = getMakers(games);
+  const makers = getMakers(games, makerOrder);
   return (
     <>
       <section className="makers-intro" aria-labelledby="makers-title">
@@ -60,8 +64,9 @@ export function MakersView() {
               {initials(developer.name)}
             </span>
             <span className="maker-jump-copy">
+              {/* Breaks only at the slash: "Maker 01 /" then "3 games". */}
               <span className="label text-muted">
-                Maker {catalogNumber(index + 1)} / {credits.length}{" "}
+                Maker&nbsp;{catalogNumber(index + 1)} / {credits.length}&nbsp;
                 {credits.length === 1 ? "game" : "games"}
               </span>
               <strong>{developer.name}</strong>
@@ -128,7 +133,7 @@ export function MakersView() {
                           <div className="maker-detail-content">
                             {section.entries.map((entry) => (
                               <div className="maker-entry" key={entry.title}>
-                                <h4>{entry.title}</h4>
+                                <h4>{keepSeparator(entry.title)}</h4>
                                 {entry.detail && (
                                   <p className="maker-entry-meta">
                                     {entry.detail}

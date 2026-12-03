@@ -17,11 +17,11 @@ export function PlayButton({
 }) {
   if (game.status !== "live")
     return (
-      <div className="flex flex-col items-start gap-2">
+      <div className="play-launch">
         <button
           type="button"
           disabled
-          className="inline-flex min-h-12 cursor-not-allowed items-center gap-3 rounded-control border border-dashed border-line-strong bg-sunken px-4 font-semibold text-muted"
+          className={`inline-flex cursor-not-allowed items-center rounded-control border border-dashed border-line-strong bg-sunken font-semibold text-muted ${size === "md" ? "min-h-10 gap-2.5 px-3 text-xs" : "min-h-12 gap-3 px-4"}`}
         >
           <svg aria-hidden="true" viewBox="0 0 12 14" className="h-3.5 w-3">
             <rect x="1" y="6" width="10" height="7.5" fill="currentColor" />
@@ -39,7 +39,7 @@ export function PlayButton({
     );
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="play-launch">
       <a
         href={game.playUrl}
         target="_blank"

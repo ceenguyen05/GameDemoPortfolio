@@ -3,6 +3,8 @@ import type { MakerProfile } from "../types/developer";
 
 // Casey's supplied resume and maker descriptions, confirmed November 11, 2026.
 // The Clean The Moon! entry comes from the mooncleanup README (Release 1.0.0), December 1, 2026.
+// Trea's role, employer, interests, and links were supplied by Casey on December 2, 2026;
+// his Devil 2 entry reflects the live v1.0.0 build (devil2.vercel.app).
 // Do not infer employers, credentials, links, or shipped features for a maker.
 export const makerProfiles: Record<string, MakerProfile> = {
   [developers.casey.slug]: {
@@ -70,7 +72,7 @@ export const makerProfiles: Record<string, MakerProfile> = {
         entries: [
           {
             title: "M.S. in Artificial Intelligence · UT Austin",
-            detail: "August 2026–expected December 2027 / GPA 4.00",
+            detail: "August 2026–December 2027 (expected) / GPA 4.00",
             description:
               "Graduate study in machine learning, reinforcement learning, and agentic software engineering.",
           },
@@ -85,23 +87,37 @@ export const makerProfiles: Record<string, MakerProfile> = {
     ],
   },
   [developers.trea.slug]: {
-    role: "Electrical engineer / Game creator",
+    role: "Sustaining & electrical engineer / Game creator",
     introduction:
-      "Trea is an electrical engineer inspired by game development and the possibilities of AI. He is bringing that curiosity into browser games with Devil 2, a remake project currently in development.",
+      "Trea is a sustaining and electrical engineer at Applied Concepts, where he has worked full time since May 2026. His work spans electrical engineering, AI, and web applications, and he brought that range into the browser with Devil 2, a dark isometric action RPG with two classes, a quest-driven dungeon, and loot to chase.",
     specialties: [
-      "Electrical engineering",
-      "Game development",
-      "AI exploration",
+      "Electrical Engineering",
+      "Sustaining Engineering",
+      "Artificial Intelligence",
+      "Web Applications",
+      "Game Development",
+      "Phaser",
     ],
     sections: [
       {
-        title: "On the workbench",
+        title: "Selected work",
         entries: [
           {
             title: "Devil 2",
-            detail: "Browser remake / Coming soon",
+            detail: "Phaser / Vite / Web Workers / IndexedDB",
             description:
-              "A familiar idea, a fresh browser tab. Trea is working toward a first playable demo; the game page will collect previews, controls, and a launch link as the project takes shape.",
+              "Built a browser action RPG with a Paladin and a Sorcerer, mouse-driven isometric combat, ranked class skills, attributes, and loot, all leading to a quest to clear the Hollow Den. Progress stays in the browser, with export and import for backups.",
+          },
+        ],
+      },
+      {
+        title: "Experience",
+        entries: [
+          {
+            title: "Sustaining / Electrical Engineer · Applied Concepts, Inc.",
+            detail: "May 2026–present / Full time",
+            description:
+              "Sustaining and electrical engineering for Applied Concepts' products, alongside AI and web application work.",
           },
         ],
       },

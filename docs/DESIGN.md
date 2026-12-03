@@ -62,6 +62,9 @@ to 10px, and each of those covers also carries a full accessible name.
   column. No stock portraits or invented background information.
 - **Header:** The games, The idea, and The makers stay visible at every breakpoint.
   On phones, navigation occupies a second row below the wordmark and search.
+- **Footer:** the wordmark, links, and mark in one row; below them, a note, the sound
+  toggle, and the copyright with the site's version in a mono pill. On the
+  smallest phones the copyright wraps below the toggle.
 - Corners: 13–16px on cards and banners, 8px on buttons and chips, 3px on the Play
   button and keycaps (they read as physical keys).
 
@@ -69,11 +72,15 @@ to 10px, and each of those covers also carries a full accessible name.
 
 - **Icons are inline SVG** (`ui/Arrow`, `ui/Spark`). The Unicode arrows and asterisk they
   replaced are drawn as emoji on many phones.
-- **Concept covers** for unreleased games are original vector art in `art/covers/`,
-  rendered to WebP by `npm run render:covers`, and always captioned as concept
-  artwork. SVG files are not used as images: each one cost about 0.7 s of blocked
-  main-thread time on a throttled phone.
-- ACI: Series 1 and Clean The Moon! use real captures from their games.
+- **Concept covers** for unreleased games (now only Multi Player Obby) are original
+  vector art in `art/covers/`, rendered to WebP by `npm run render:covers`, and
+  always captioned as concept artwork. SVG files are not used as images: each one
+  cost about 0.7 s of blocked main-thread time on a throttled phone.
+- Devil 2, Clean The Moon!, and ACI: Series 1 lead with key art built from each
+  game's own assets: a wide cover for the carousel, gallery, and Quick look, and a
+  tighter card (`cardImage`) for the cover deck and library tile, with the title
+  and characters in the middle so those narrow crops keep them. The title screen
+  and gameplay captures follow in each gallery; see the capture records.
 
 ## The Play button
 
@@ -86,7 +93,7 @@ live get a dashed, disabled control with their status instead.
 ## Motion
 
 Decorative animations are responses or one-time entrances. The homepage spotlight
-and game-page hero share a six-image carousel that advances every five seconds
+and game-page hero share a carousel of the game's gallery images that advances every five seconds
 after the next image loads, wrapping to the first image. Hover, keyboard focus,
 touch gestures, hidden tabs, and the explicit Pause control stop its timer. It
 continues while scrolling elsewhere in a visible tab and restarts with a full
@@ -97,7 +104,7 @@ interval after a temporary pause. Reduced motion disables autoplay entirely.
 | Home loads           | Covers are dealt from a stack into the fan; the spark spins in          | 0.7–0.9s, once    |
 | Cover hover or focus | The cover straightens and lifts; the cover to its right stays reachable | 0.35s             |
 | Scrolling            | Sections below the fold fade up as they enter the view                  | 0.5s, once        |
-| Tile hover or focus  | The tile lifts, its cover zooms, and the first screenshot fades in      | 0.25–0.45s        |
+| Tile hover or focus  | The tile lifts and its key art zooms slightly                           | 0.25–0.45s        |
 | Choosing a preview   | The new image fades in over the previous one                            | 0.28s             |
 | Changing the filter  | Remaining tiles settle in one after another                             | 0.26s + 40ms each |
 | Play press           | The slab drops onto its base                                            | 60ms              |

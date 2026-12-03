@@ -7,6 +7,8 @@
   .collection-about h1 {
     margin: 25px 0 35px;
     letter-spacing: -0.06em;
+    /* No lone "them." on the last line. */
+    text-wrap: balance;
   }
   .collection-about > p:not(.label) {
     max-width: 700px;
@@ -32,7 +34,8 @@
     color: var(--signal);
   }
   .about-notes h2 {
-    font-size: 32px;
+    /* Each line ("Different games.") fits a 320px phone's card on one line. */
+    font-size: clamp(24px, 7.4vw, 32px);
     line-height: 1.15;
     letter-spacing: -0.04em;
     margin: 25px 0 20px;

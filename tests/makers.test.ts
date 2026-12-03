@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { games } from "../src/content/games";
+import { makerOrder } from "../src/content/developers";
 import { makerProfiles } from "../src/content/makerProfiles";
 import { getMakers } from "../src/lib/makers";
 import { validateGames } from "../src/lib/validateGames";
 
 test("every game is credited once and a maker's games are grouped by stable slug", () => {
-  const makers = getMakers(games);
+  const makers = getMakers(games, makerOrder);
   assert.deepEqual(
     makers.map(({ developer, games: credits }) => [
       developer.slug,
@@ -14,7 +15,7 @@ test("every game is credited once and a maker's games are grouped by stable slug
     ]),
     [
       ["casey-nguyen", ["clean-the-moon", "aci-series-1", "untitled-obby"]],
-      ["trea-edwards", ["devil-game"]],
+      ["trea-edwards", ["devil-2"]],
     ],
   );
   for (const slug of Object.keys(makerProfiles))
@@ -38,13 +39,23 @@ test("every game is credited once and a maker's games are grouped by stable slug
 
 test("new makers appear from catalog data without needing a detailed profile", () => {
   const developer = { slug: "new-maker", name: "New Maker" };
-  const makers = getMakers([
-    ...games,
-    { ...games[0], slug: "new-game", developer },
-  ]);
-  assert.equal(makers.at(-1)?.developer, developer);
+  const makers = getMakers(
+    [{ ...games[0], slug: "new-game", developer }, ...games],
+    makerOrder,
+  );
+  // Listed makers keep their order; an unlisted maker follows them, even when
+  // their game comes first in the catalog.
+  assert.deepEqual(
+    makers.map((maker) => maker.developer.slug),
+    [...makerOrder, "new-maker"],
+  );
   assert.equal(makers.at(-1)?.games.length, 1);
   assert.deepEqual(getMakers([]), []);
+});
+
+test("the featured game never reorders the makers page", () => {
+  assert.equal(games[0].developer.slug, "trea-edwards");
+  assert.equal(getMakers(games, makerOrder)[0].developer.slug, "casey-nguyen");
 });
 
 test("maker anchors and LinkedIn URLs reject malformed input", () => {

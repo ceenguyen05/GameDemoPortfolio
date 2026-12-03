@@ -18,14 +18,17 @@ export function AboutView() {
       </nav>
       <section className="collection-about">
         <p className="label text-signal">This is {siteConfig.name}</p>
+        {/* One block per sentence: headings balance their lines, but a <br>
+            stops that, which left "them." alone on wide screens. */}
         <h1 className="text-display">
-          A place for games.
-          <br />
-          <span className="text-signal">And the people who play them.</span>
+          <span className="block">A place for games.</span>{" "}
+          <span className="block text-signal">
+            And the people who play them.
+          </span>
         </h1>
         <p>
           Some projects start with an idea. Others start with “wouldn’t it be
-          fun if…”. This is a home for those games: the ones you can open in a
+          fun if…” This is a home for those games: the ones you can open in a
           tab and send to a friend.
         </p>
         <p>
@@ -43,8 +46,8 @@ export function AboutView() {
             Different makers.
           </h2>
           <p>
-            Every game has its own page with credits and development notes. Get
-            to know the people behind them on{" "}
+            Every game has its own page with credits and release notes. Get to
+            know the people behind them on{" "}
             <Link
               href="/makers"
               className="underline underline-offset-4 hover:text-signal"

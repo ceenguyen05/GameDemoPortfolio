@@ -10,6 +10,12 @@ export type GameImage = {
   caption: string;
   width: number;
   height: number;
+  /**
+   * Where to anchor the image when the carousel crops it to fit its frame
+   * (CSS object-position, e.g. "0% 50%" keeps the left edge). Defaults to the
+   * center. Use it when the subject sits near an edge, like a title menu.
+   */
+  focus?: string;
 };
 
 export type GameControl = {
@@ -49,6 +55,13 @@ type GameBase = {
   /** Six-digit hex. Tints the game's card and pages; needs 3:1 against dark glyphs. */
   accentColor: string;
   coverImage: GameImage;
+  /**
+   * Art for the two tightly cropped covers, the homepage cover deck and the
+   * library tile: key art, for when the cover's subject can't survive those
+   * crops or the game wants a titled poster there. Defaults to coverImage.
+   * Everywhere else shows coverImage.
+   */
+  cardImage?: GameImage;
   screenshots: GameImage[];
   trailerUrl?: string;
   changelog?: ChangelogEntry[];

@@ -1,5 +1,12 @@
 /* The Play button: light slab, game-accent launch block and base. */
 @layer components {
+  /* The control above its host line ("Not playable yet" when it isn't live). */
+  .play-launch {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
   .play {
     display: inline-flex;
     align-items: stretch;

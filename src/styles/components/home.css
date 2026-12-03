@@ -289,7 +289,6 @@
     height: 190px;
   }
   .deck-card-label {
-    font-size: 10px;
     padding: 10px 5px;
   }
   .share-banner {
@@ -347,8 +346,10 @@
     height: 95px;
     font-size: 75px;
   }
+  /* The text fills the row beside the art, so the link always wraps below it,
+     lined up with the text by its margin (the art's 95px plus the 30px gap). */
   .share-banner > div {
-    flex: 1;
+    flex: 1 1 calc(100% - 125px);
     min-width: 200px;
   }
   .banner-link {
@@ -397,9 +398,6 @@
   .deck-image {
     height: 137px;
   }
-  .deck-card-label {
-    font-size: 10px;
-  }
   .deck-card-label span {
     font-size: 13px;
   }
@@ -413,8 +411,7 @@
     bottom: 10%;
   }
   .deck-caption {
-    font-size: 10px;
-    left: 27%;
+    left: 23%;
     bottom: -5px;
   }
   .section-kicker > span:last-child {
@@ -424,6 +421,7 @@
     padding: 27px;
     gap: 28px;
     margin-top: 65px;
+    container-type: inline-size;
   }
   .share-art {
     width: 75px;
@@ -434,8 +432,10 @@
   .share-banner > div {
     flex-basis: 100%;
   }
+  /* Shrinks with the banner so "Start something." always fits on one line
+     (it needs about 7.6 times its font size). */
   .share-banner h2 {
-    font-size: 39px;
+    font-size: min(39px, 100cqi / 7.9);
   }
   .banner-link {
     margin-left: 0;

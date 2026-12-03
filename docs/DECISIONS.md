@@ -12,25 +12,40 @@ behavior are described in [DESIGN.md](DESIGN.md).
 - **Creators are credited per game and on `/makers`.** Shared identities and links
   live in `developers.ts`; extended profiles live in `makerProfiles.ts`. The directory
   derives each maker's games from the catalog. Home and About retain the hub identity.
-- **Games:** Clean The Moon! and ACI: Series 1 are live, with Clean The Moon! featured
-  first as the newest release. Devil 2 and Multi Player Obby are browser-first and
-  coming soon.
-- **ACI: Series 1** is listed at version 1.8.0, as confirmed by Casey, with the existing
-  feature list. Its screenshots remain real captures of v1.7.6; see
-  [ACI_CAPTURES.md](ACI_CAPTURES.md).
-- **Clean The Moon!** replaced the Moon Sweeper placeholder at release and is listed at
+- **Games:** Devil 2, Clean The Moon!, and ACI: Series 1 are live, with Devil 2 featured
+  first as the newest release. Multi Player Obby is browser-first and coming soon.
+- **Devil 2** (by Trea Edwards) was merged from his `trea-vercely` branch and is listed
+  at version 1.0.0, released December 2, 2026, as confirmed by Casey. His description,
+  genre, and two screenshots are kept; controls come from the game's Field notes, and
+  the release notes, tech stack, and three more captures come from the live build.
+  See [DEVIL2_CAPTURES.md](DEVIL2_CAPTURES.md).
+- **Clean The Moon!** is listed at
   version 1.0.0, released December 1, 2026, as confirmed by Casey. Copy, controls, and
   release notes come from the game's README and player guide; captures are real
   production v1.0.0 screenshots. See [MOON_CAPTURES.md](MOON_CAPTURES.md).
-- **Slugs stay** as `devil-game` and `untitled-obby` even though the titles changed, so
-  links already shared keep working. Clean The Moon! was renamed to `clean-the-moon` at
-  release instead: its `formerSlugs` entry makes `/games/moon-sweeper` (and its social
-  image) a permanent redirect. Saved picks recognize current and former slugs.
+- **ACI: Series 1** is listed at version 1.8.0, as confirmed by Casey, with the existing
+  feature list. Its screenshots remain real captures of v1.7.6; see
+  [ACI_CAPTURES.md](ACI_CAPTURES.md).
+- **Key art:** each live game has two key-art images with its title, made from the
+  game's own assets (Devil 2's painted characters; Clean The Moon!'s models and
+  palette; ACI's renderer, map, and models), with lighting and settings made for the
+  shot. The wide one is the game's cover, its main image: the carousel, Quick look,
+  and makers page. A tighter card (`cardImage`) keeps the title and characters in
+  the narrow cover deck and library tile. Casey chose this on December 2, 2026.
+- **Galleries** open with the key art (the cover), then the title screen
+  (`title.webp`), then the gameplay captures. Seven images fill the gallery's
+  layout evenly: one wide, then three rows of two.
+- **Slugs:** a game keeps its slug while it is coming soon (`untitled-obby`) and may be
+  renamed at release. Devil 2 moved to `devil-2`; its `formerSlugs` entry makes
+  `/games/devil-game` (and its social image) a permanent redirect. Saved picks
+  recognize current and former slugs.
   The server supplies the bookmark identifiers without shipping the full catalog.
 - **No accounts, analytics, or tracking.** Saved picks live in the visitor's browser.
 
 ## Design and behavior
 
+- **Maker order is fixed.** `/makers` lists makers in the order `developers.ts`
+  declares them (`makerOrder`), so featuring a different game never reshuffles the page.
 - **Makers:** native disclosure sections provide depth without a client-side tab
   system. Jump links use the shared navigation helper; hover/focus effects and
   scroll reveals respect reduced motion. Public links share one component with game
@@ -54,7 +69,7 @@ behavior are described in [DESIGN.md](DESIGN.md).
   (production, a preview deploy, or a local server), so the link always opens a page
   that exists there; a fixed production origin handed out 404s for pages not yet
   deployed. It falls back to a selectable field if the clipboard is blocked. Live games
-  also have a `/play/<slug>` redirect, labelled with the same host in the fact sheet.
+  also have a `/play/<slug>` redirect, labeled with the same host in the fact sheet.
 - **Dialogs** (Quick look, the gallery lightbox, search) render as native modals. Quick
   look is portaled to `<body>` so a library filter that hides its tile can't hide an
   open modal. A backdrop click closes a dialog only when the press also began on the
@@ -88,7 +103,8 @@ The library is a programmatic focus target. A small lime marker settles once on 
   images, fonts, and connections on this origin, blocks plugins and framing
   (`frame-ancestors 'none'`, plus `X-Frame-Options: DENY`), and restricts `base-uri`
   and `form-action`. Inline HTML event handlers, base elements and form submissions
-  are disabled. Image optimization accepts local game assets without query strings.
+  are disabled. Image optimization accepts exactly the catalog's content-hashed image URLs (see
+  below); any other query string is refused.
   Prerendered pages can't carry per-request nonces, so scripts and
   styles allow `'unsafe-inline'` for Next's bootstrap and per-game style variables;
   `'unsafe-eval'` and `ws:` are added only in development, and Vercel's preview-only
@@ -98,6 +114,13 @@ The library is a programmatic focus target. A small lime marker settles once on 
 same-origin`. Production also requires cross-origin resources to opt in through
   `Cross-Origin-Embedder-Policy: require-corp`. Vercel adds HSTS. Browser tests fail on any console error, so a CSP
   violation breaks CI.
+- **Content-addressed images.** `src/lib/imageVersions.ts` serves every catalog image
+  as `/games/<slug>/<file>.webp?v=<hash>`, hashed from the file's bytes at build.
+  Replacing an image under the same name changes its URL, so browsers, the CDN, and
+  Next's image optimizer can never serve a stale copy after a deploy, and no cache
+  needs clearing. `next.config.ts` generates one exact `localPatterns` entry per
+  image from the catalog. `next dev` hashes once at startup, so it serves images
+  unoptimized, straight from `public/`: a replaced image shows on the next refresh.
 - **One source of truth.** Routes, metadata, social images, the sitemap, search entries,
   and `/play/<slug>` redirects all come from `src/content/games.ts`. The catalog is
   validated at build time, and a bad entry fails the build with a message naming it.
@@ -137,13 +160,10 @@ same-origin`. Production also requires cross-origin resources to opt in through
 
 Marked `TODO(casey)` in `src/content/` where they apply.
 
-1. **Concept covers:** Devil 2 and Multi Player Obby use concept art rendered from
-   `art/covers/`. Replace each `cover.webp` with a real capture when the
-   game has one, then delete its SVG source.
-2. **Devil 2 genre:** empty until it's settled.
-3. **Trea's public links** (`src/content/developers.ts`): add them if he supplies them.
-   His current bio and maker profile use the confirmed engineering and AI interests.
-4. **Which game Devil 2 remakes:** the copy stays general until that's confirmed. See
-   [CONTENT_SOURCES.md](CONTENT_SOURCES.md).
-5. **Upcoming games:** add controls, screenshots, play URLs, versions, and dates as
+1. **Concept cover:** Multi Player Obby uses concept art rendered from `art/covers/`.
+   Replace its `cover.webp` with a real capture when the game has one, then delete its
+   SVG source.
+2. **Devil 2's tech stack** lists what the shipped bundle shows; Trea can refine it.
+   Its repository is private, so the game page shows no source link.
+3. **Upcoming games:** add controls, screenshots, play URLs, versions, and dates as
    builds become ready.

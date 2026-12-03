@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 import { games } from "./src/content/games";
 import { createGameRedirects } from "./src/lib/gameRedirects";
+import { imagePatterns } from "./src/lib/imageVersions";
 import { securityHeaders } from "./src/lib/securityHeaders";
 
 const config: NextConfig = {
@@ -8,7 +9,12 @@ const config: NextConfig = {
   // Don't let `next dev` write an AGENTS.md into the repo.
   agentRules: false,
   images: {
-    localPatterns: [{ pathname: "/games/**", search: "" }],
+    // `next dev` serves images straight from public/: replacing an image file
+    // doesn't re-evaluate the catalog, so its ?v= hash (the optimizer's cache
+    // key) would stay the same until the next source change. Builds hash afresh.
+    unoptimized: process.env.NODE_ENV !== "production",
+    // Exactly the catalog's content-hashed image URLs; any other query is refused.
+    localPatterns: imagePatterns(games),
     // 60 for the above-the-fold hero (it's the LCP image), 75 everywhere else.
     qualities: [60, 75],
   },

@@ -1,5 +1,14 @@
 import { test, expect, type Page } from "@playwright/test";
-import { open, trackConsole } from "./helpers";
+import { open, previewTotal, trackConsole, twoDigits } from "./helpers";
+
+// Counts come from the catalog, so adding a screenshot doesn't break these tests.
+// The spotlight (Devil 2) and ACI's page must offer the same number of previews.
+const TOTAL = previewTotal("devil-2");
+if (previewTotal("aci-series-1") !== TOTAL)
+  throw new Error("carousel tests assume Devil 2 and ACI have equal previews");
+/** The counter text for preview `n`, e.g. "03 / 07". */
+const at = (n: number) => `${twoDigits(n)} / ${twoDigits(TOTAL)}`;
+const LAST = twoDigits(TOTAL);
 
 async function readyPreview(page: Page) {
   const preview = page.locator(".hero-preview");
@@ -31,20 +40,20 @@ async function startClock(page: Page, path: string) {
 }
 
 for (const path of ["/", "/games/aci-series-1"]) {
-  test(`previews cycle 1–6–1 every five seconds on ${path}`, async ({
+  test(`previews cycle through every image and back to 1 every five seconds on ${path}`, async ({
     page,
   }, testInfo) => {
     const problems = trackConsole(page);
     await startClock(page, path);
     const counter = page.locator(".preview-counter");
     await page.clock.runFor(4999);
-    await expect(counter).toHaveText("01 / 06");
+    await expect(counter).toHaveText(at(1));
     await page.clock.runFor(1);
-    await expect(counter).toHaveText("02 / 06");
+    await expect(counter).toHaveText(at(2));
     await readyPreview(page);
-    for (const number of [3, 4, 5, 6, 1]) {
+    for (const number of [...Array(TOTAL - 2)].map((_, i) => i + 3).concat(1)) {
       await page.clock.runFor(5000);
-      await expect(counter).toHaveText(`0${number} / 06`);
+      await expect(counter).toHaveText(at(number));
       await readyPreview(page);
     }
     await expect(page.locator(".hero-preview figcaption")).toHaveAttribute(
@@ -67,18 +76,18 @@ test("hover and keyboard focus pause previews; scrolling resumes normal cycling"
   const counter = preview.locator(".preview-counter");
   await preview.hover();
   await page.clock.runFor(15000);
-  await expect(counter).toHaveText("01 / 06");
+  await expect(counter).toHaveText(at(1));
   await page.mouse.move(0, 0);
   await page.clock.runFor(5000);
-  await expect(counter).toHaveText("02 / 06");
+  await expect(counter).toHaveText(at(2));
   await readyPreview(page);
   const number = preview.getByRole("button", {
-    name: "02: preview Landing Apron / Third person",
+    name: "02: preview Title / Choose your oath",
   });
   await page.keyboard.press("Tab");
   await number.focus();
   await page.clock.runFor(15000);
-  await expect(counter).toHaveText("02 / 06");
+  await expect(counter).toHaveText(at(2));
   await expect(preview.locator("figcaption")).toHaveAttribute(
     "aria-live",
     "polite",
@@ -88,10 +97,10 @@ test("hover and keyboard focus pause previews; scrolling resumes normal cycling"
     window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
   );
   await page.clock.runFor(5000);
-  await expect(counter).toHaveText("03 / 06");
+  await expect(counter).toHaveText(at(3));
   await readyPreview(page);
   await page.clock.runFor(5000);
-  await expect(counter).toHaveText("04 / 06");
+  await expect(counter).toHaveText(at(4));
 });
 
 test("explicit pause persists and manual selection resumes from the chosen image", async ({
@@ -101,16 +110,16 @@ test("explicit pause persists and manual selection resumes from the chosen image
   const preview = page.locator(".hero-preview");
   await preview.getByRole("button", { name: "Pause slideshow" }).click();
   await preview
-    .getByRole("button", { name: "06: preview Zombies / First wave" })
+    .getByRole("button", { name: `${LAST}: preview Zombies / First wave` })
     .click();
   await readyPreview(page);
   await page.mouse.move(0, 0);
   await page.clock.runFor(15000);
-  await expect(preview.locator(".preview-counter")).toHaveText("06 / 06");
+  await expect(preview.locator(".preview-counter")).toHaveText(at(TOTAL));
   await preview.getByRole("button", { name: "Play slideshow" }).click();
   await page.mouse.move(0, 0);
   await page.clock.runFor(5000);
-  await expect(preview.locator(".preview-counter")).toHaveText("01 / 06");
+  await expect(preview.locator(".preview-counter")).toHaveText(at(1));
 });
 
 test("reduced motion disables autoplay, including when changed during playback", async ({
@@ -122,20 +131,20 @@ test("reduced motion disables autoplay, including when changed during playback",
     page.getByRole("button", { name: "Pause slideshow" }),
   ).toHaveCount(0);
   await page.clock.runFor(15000);
-  await expect(page.locator(".preview-counter")).toHaveText("01 / 06");
+  await expect(page.locator(".preview-counter")).toHaveText(at(1));
   await page
-    .getByRole("button", { name: "03: preview ACI HQ / Assembly line" })
+    .getByRole("button", { name: "03: preview ACI HQ / Loading yard" })
     .click();
   await readyPreview(page);
   await page.mouse.move(0, 0);
   await page.clock.runFor(15000);
-  await expect(page.locator(".preview-counter")).toHaveText("03 / 06");
+  await expect(page.locator(".preview-counter")).toHaveText(at(3));
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(
     page.getByRole("button", { name: "Pause slideshow" }),
   ).toBeVisible();
   await page.clock.runFor(5000);
-  await expect(page.locator(".preview-counter")).toHaveText("04 / 06");
+  await expect(page.locator(".preview-counter")).toHaveText(at(4));
 });
 
 test("background tabs pause without catching up on missed slides", async ({
@@ -150,7 +159,7 @@ test("background tabs pause without catching up on missed slides", async ({
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await page.clock.runFor(30000);
-  await expect(page.locator(".preview-counter")).toHaveText("01 / 06");
+  await expect(page.locator(".preview-counter")).toHaveText(at(1));
   await page.evaluate(() => {
     Object.defineProperty(document, "visibilityState", {
       configurable: true,
@@ -159,7 +168,7 @@ test("background tabs pause without catching up on missed slides", async ({
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await page.clock.runFor(5000);
-  await expect(page.locator(".preview-counter")).toHaveText("02 / 06");
+  await expect(page.locator(".preview-counter")).toHaveText(at(2));
 });
 
 test("changing motion preference preserves playback-button focus and resumes on blur", async ({
@@ -174,10 +183,10 @@ test("changing motion preference preserves playback-button focus and resumes on 
   await expect(playback).toHaveAttribute("aria-disabled", "true");
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.clock.runFor(10000);
-  await expect(page.locator(".preview-counter")).toHaveText("01 / 06");
+  await expect(page.locator(".preview-counter")).toHaveText(at(1));
   await page.locator("main").focus();
   await page.clock.runFor(5000);
-  await expect(page.locator(".preview-counter")).toHaveText("02 / 06");
+  await expect(page.locator(".preview-counter")).toHaveText(at(2));
 });
 
 test("every preview control fits a 320px touch screen and pause works on mobile", async ({
@@ -208,13 +217,15 @@ test("every preview control fits a 320px touch screen and pause works on mobile"
       );
     }
     await preview.getByRole("button", { name: "Pause slideshow" }).tap();
-    await preview.getByRole("button", { name: /^06: preview / }).tap();
+    await preview
+      .getByRole("button", { name: new RegExp(`^${LAST}: preview `) })
+      .tap();
     await readyPreview(page);
     await page.clock.runFor(10000);
-    await expect(preview.locator(".preview-counter")).toHaveText("06 / 06");
+    await expect(preview.locator(".preview-counter")).toHaveText(at(TOTAL));
     await preview.getByRole("button", { name: "Play slideshow" }).tap();
     await page.clock.runFor(5000);
-    await expect(preview.locator(".preview-counter")).toHaveText("01 / 06");
+    await expect(preview.locator(".preview-counter")).toHaveText(at(1));
     await readyPreview(page);
     await preview.screenshot({
       path: testInfo.outputPath(
@@ -241,7 +252,7 @@ test("every preview control fits a 320px touch screen and pause works on mobile"
       type: "touchEnd",
       touchPoints: [],
     });
-    await expect(preview.locator(".preview-counter")).toHaveText("02 / 06");
+    await expect(preview.locator(".preview-counter")).toHaveText(at(2));
     await readyPreview(page);
     const beforeScroll = await page.evaluate(() => scrollY);
     await cdp.send("Input.dispatchTouchEvent", {
@@ -260,7 +271,7 @@ test("every preview control fits a 320px touch screen and pause works on mobile"
       .poll(() => page.evaluate(() => scrollY))
       .toBeGreaterThan(beforeScroll);
     await page.clock.runFor(5000);
-    await expect(preview.locator(".preview-counter")).toHaveText("03 / 06");
+    await expect(preview.locator(".preview-counter")).toHaveText(at(3));
     await cdp.detach();
     expect(
       await page.evaluate(
@@ -275,7 +286,7 @@ test("every preview control fits a 320px touch screen and pause works on mobile"
 test("single-image upcoming games remain static without slideshow controls", async ({
   page,
 }) => {
-  await open(page, "/games/devil-game");
+  await open(page, "/games/untitled-obby");
   await expect(page.locator(".hero-preview .preview-playback")).toHaveCount(0);
   await expect(page.locator(".preview-counter")).toHaveText("01 / 01");
 });

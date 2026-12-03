@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { games } from "../../src/content/games";
 
 /**
  * Opens a hub page and waits until React has hydrated it. Hydration finishes a
@@ -30,3 +31,16 @@ export function trackConsole(page: Page) {
   });
   return problems;
 }
+
+/** How many previews a game's carousel offers: its cover plus each distinct screenshot. */
+export function previewTotal(slug: string): number {
+  const game = games.find((entry) => entry.slug === slug);
+  if (!game) throw new Error(`no game ${slug}`);
+  return new Set([
+    game.coverImage.src,
+    ...game.screenshots.map(({ src }) => src),
+  ]).size;
+}
+
+/** Two-digit carousel numbering: 1 → "01". */
+export const twoDigits = (n: number) => String(n).padStart(2, "0");

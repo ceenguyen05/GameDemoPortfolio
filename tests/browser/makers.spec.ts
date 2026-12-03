@@ -58,14 +58,26 @@ test("maker jump links focus their targets and background sections work by keybo
   await expect(page.locator("#trea-edwards .maker-game")).toContainText(
     "Devil 2",
   );
+  const trea = page.locator("#trea-edwards");
   await expect(
-    page.locator(
-      '#trea-edwards a[href^="mailto:"], #trea-edwards a[target="_blank"]',
-    ),
-  ).toHaveCount(0);
+    trea.getByRole("link", {
+      name: "GitHub (opens in a new tab)",
+      exact: true,
+    }),
+  ).toHaveAttribute("href", "https://github.com/64trea");
+  await expect(
+    trea.getByRole("link", { name: "64trea@gmail.com", exact: true }),
+  ).toHaveAttribute("href", "mailto:64trea@gmail.com");
+  // His background reads like a resume: selected work and experience.
+  await expect(trea.locator("summary")).toHaveText([
+    "Selected work",
+    "Experience",
+  ]);
   await index.getByRole("link", { name: /Casey Nguyen/ }).click();
-  await expect(page.locator("#casey-nguyen")).toBeFocused();
-  const experience = page.locator("summary", { hasText: "Experience" });
+  const casey = page.locator("#casey-nguyen");
+  await expect(casey).toBeFocused();
+  // Both makers have an Experience section; this one is Casey's.
+  const experience = casey.locator("summary", { hasText: "Experience" });
   await experience.focus();
   await page.keyboard.press("Enter");
   await expect(
@@ -81,14 +93,14 @@ test("maker jump links focus their targets and background sections work by keybo
       exact: true,
     }),
   ).toBeHidden();
-  const education = page.locator("summary", { hasText: "Education" });
+  const education = casey.locator("summary", { hasText: "Education" });
   await education.click();
   await expect(
     page.getByRole("heading", {
       name: "M.S. in Artificial Intelligence · UT Austin",
     }),
   ).toBeVisible();
-  await expect(page.locator("#casey-nguyen .maker-game")).toHaveCount(3);
+  await expect(casey.locator(".maker-game")).toHaveCount(3);
   expect(problems).toEqual([]);
 });
 

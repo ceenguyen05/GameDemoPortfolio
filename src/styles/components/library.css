@@ -38,23 +38,13 @@
     overflow: hidden;
     background: var(--sunken);
   }
-  .tile-cover,
-  .tile-alternate {
+  .tile-cover {
     object-fit: cover;
-    transition:
-      transform 0.45s,
-      opacity 0.3s;
-  }
-  .tile-alternate {
-    opacity: 0;
+    transition: transform 0.45s;
   }
   .game-tile:hover .tile-cover,
   .game-tile:focus-within .tile-cover {
     transform: scale(1.055);
-  }
-  .game-tile:hover .tile-alternate,
-  .game-tile:focus-within .tile-alternate {
-    opacity: 1;
   }
   .tile-number {
     position: absolute;
@@ -116,13 +106,37 @@
     margin-top: 10px;
     margin-bottom: 24px;
   }
+  /* One grid for every tile: the control and "Details" share a row, the host line
+     sits below. Tiles in a row therefore line up whatever the host's length or the
+     game's status; a long host is cut with an ellipsis rather than wrapping. */
   .tile-bottom {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "launch details"
+      "host host";
     align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    justify-content: space-between;
+    column-gap: 12px;
+    row-gap: 8px;
     margin-top: auto;
+  }
+  .tile-bottom .play-launch {
+    display: contents;
+  }
+  .tile-bottom .play-launch > :first-child {
+    grid-area: launch;
+    justify-self: start;
+  }
+  .tile-bottom .play-launch > p {
+    grid-area: host;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Same footprint as the Play button, whose base adds --press below it. */
+  .tile-bottom button:disabled {
+    margin-bottom: var(--press);
   }
   .tile-bottom .play,
   .tile-bottom button {
@@ -141,6 +155,7 @@
     padding: 0 10px;
   }
   .tile-details {
+    grid-area: details;
     font-size: 12px;
     color: var(--muted);
   }
@@ -148,6 +163,17 @@
 @media (max-width: 1199px) {
   .game-tiles {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* The four filters need about 440px on one row. Narrower, an even 2×2 grid keeps
+   them tidy instead of stranding the last one on a line of its own. */
+@media (max-width: 499px) {
+  .library-filter {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .library-filter > button {
+    justify-content: center;
   }
 }
 @media (max-width: 639px) {
@@ -172,9 +198,6 @@
   .game-tile:hover,
   .game-tile:focus-within {
     transform: none;
-  }
-  .tile-alternate {
-    display: none;
   }
   .tile-cover {
     transform: none !important;

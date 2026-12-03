@@ -7,6 +7,7 @@
       "url": [
         "http://127.0.0.1:3000/",
         "http://127.0.0.1:3000/makers",
+        "http://127.0.0.1:3000/games/devil-2",
         "http://127.0.0.1:3000/games/clean-the-moon",
         "http://127.0.0.1:3000/games/aci-series-1"
       ],

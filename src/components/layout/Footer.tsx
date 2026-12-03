@@ -8,7 +8,7 @@ export function Footer() {
   return (
     <footer className="shell site-footer">
       <div className="footer-main">
-        <div>
+        <div className="footer-brand">
           <Link prefetch={false} href="/" className="wordmark">
             {siteConfig.name}
             <span className="brand-period">.</span>
@@ -33,8 +33,9 @@ export function Footer() {
       <div className="footer-baseline">
         <span>Made to be played. Better when shared.</span>
         <SoundToggle />
-        <span>
-          © {new Date().getFullYear()} {siteConfig.name}
+        <span className="footer-legal">
+          © {new Date().getFullYear()} {siteConfig.name}{" "}
+          <span className="footer-version">v{siteConfig.version}</span>
         </span>
       </div>
     </footer>

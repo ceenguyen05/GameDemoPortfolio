@@ -20,6 +20,10 @@ npm run test:browser
 npm run check:links
 ```
 
+For a new release, run `npm version <x.y.z> --no-git-tag-version` (it updates
+`package.json` and the lockfile) and set the same number as `siteConfig.version` in
+`src/lib/siteConfig.ts`. The footer shows the version, and `npm test` fails if the two differ.
+
 The browser suite starts an isolated production server. Set `TEST_PORT` if 3100 is occupied.
 Local checks use Google Chrome plus the Firefox and WebKit builds installed with
 `npx playwright install firefox webkit`. CI uses Playwright Chromium for the full
@@ -27,7 +31,7 @@ suite and repeats layout and interaction checks in desktop Firefox and mobile We
 
 GitHub CI and Vercel's Git deploy start independently on a push. A failing CI job does not automatically prevent Vercel from publishing the same commit. Use a preview branch and required checks before merging when you need that gate. No push or deployment is performed by the local checks.
 
-After deployment, verify that Clean The Moon! leads the homepage deck, spotlight, and library; both live games show six gallery captures; Play now opens each game in a new tab; `/games/moon-sweeper` redirects to `/games/clean-the-moon`; "Copy game link" copies a link that opens; and the security headers are present (see [Security headers](#security-headers)). Vercel/Next.js generates image variants from the committed WebP assets.
+After deployment, verify that the footer shows the new version; Devil 2 leads the homepage deck, spotlight, and library; each live game's carousel and seven-image gallery open with its key art, then its title screen, and Quick look shows the key art; each deck card and library tile shows the tighter key-art card; Play now opens each game in a new tab; `/games/devil-game` redirects to `/games/devil-2`; "Copy game link" copies a link that opens; and the security headers are present (see [Security headers](#security-headers)). Vercel/Next.js generates image variants from the committed WebP assets. Every image URL carries a hash of the file's bytes (`?v=…`, added at build by `src/lib/imageVersions.ts`), so a replaced image gets a new URL and reaches every visitor on the next deploy; no browser, CDN, or optimizer cache needs clearing.
 
 References: [Vercel Git deployments](https://vercel.com/docs/deployments/git) and
 [project architecture decisions](DECISIONS.md).
@@ -68,8 +72,8 @@ Then **Deployments → ⋯ → Redeploy** the latest commit. The build log shoul
 2. Framework: **Next.js**. It's auto-detected, and `vercel.json` pins it either way.
    Leave root, build, output, and install at their defaults.
 3. **Settings → Git → Production Branch:** `main`.
-4. Deploy, then check `/`, `/makers`, `/games/clean-the-moon`, `/games/aci-series-1`,
-   `/play/clean-the-moon`, and `/play/aci-series-1`.
+4. Deploy, then check `/`, `/makers`, each live game page (`/games/devil-2`,
+   `/games/clean-the-moon`, `/games/aci-series-1`), and each `/play/<slug>` link.
 
 No environment variables are required. For a custom domain, add it under
 **Settings → Domains**, then set `NEXT_PUBLIC_SITE_URL=https://your-domain` so
@@ -88,6 +92,7 @@ production origin, so previews never compete in search.
 `next.config.ts` generates one redirect per **live** game from `src/content/games.ts`
 at build time:
 
+- `/play/devil-2` → **307 Temporary Redirect** → `https://devil2.vercel.app/`
 - `/play/clean-the-moon` → **307 Temporary Redirect** → `https://cleanthemoon.vercel.app/`
 - `/play/aci-series-1` → **307 Temporary Redirect** → `https://aci-series1.vercel.app/`
 - Temporary on purpose: browsers don't cache it, so changing a game's `playUrl` and
@@ -96,8 +101,8 @@ at build time:
   to the site's 404 page, which links back to the library.
 - `robots.txt` disallows `/play/` so crawlers index game pages, not redirects.
 - A renamed game lists its old slugs in `formerSlugs`. Those `/games/<old-slug>` pages
-  get a **308 Permanent Redirect** to the current page, e.g. `/games/moon-sweeper` →
-  `/games/clean-the-moon`.
+  get a **308 Permanent Redirect** to the current page, e.g. `/games/devil-game` →
+  `/games/devil-2`.
 
 On the site itself, every **Play now** button is a real link to the game's own URL
 and opens it in a new tab. Middle-click and "Open in new tab" work as usual.
@@ -127,7 +132,7 @@ After CI has run once on GitHub:
   or critical advisories, lint, typecheck, format check, unit
   tests, build, browser installation, and browser interaction checks. The live external-game browser scenario is excluded from the required job; the separate live-link check warns without failing.
 - **`lighthouse.yml`** (PRs): builds, starts the site, audits `/`, `/makers`,
-  `/games/clean-the-moon`, and `/games/aci-series-1` three times on mobile, and warns below 95. It uploads reports
+  `/games/devil-2`, `/games/clean-the-moon`, and `/games/aci-series-1` three times on mobile, and warns below 95. It uploads reports
   to temporary public storage and links them in the job summary.
 
 CI uses `npm ci` because a fresh runner has nothing to lock files, and `npm ci` fails
@@ -203,10 +208,45 @@ Clean The Moon! release, security hardening, and the pre-commit review.
   to 3840×2160, including landscape phones and the 901px and 1024px breakpoints, with
   no console errors or CSP violations. Six documentation screenshots were regenerated.
 - A crawl of every page found no broken internal links, section anchors, or images,
-  and every external link opens in a new tab with `noopener`. `/games/moon-sweeper`
-  redirects (308) to `/games/clean-the-moon`. Both live game links returned HTTP 200.
+  and every external link opens in a new tab with `noopener`. Both live game links
+  returned HTTP 200.
 - Mobile Lighthouse, local lab runs: accessibility, best practices, and SEO 100 on `/`,
   `/makers`, `/games/clean-the-moon`, and `/games/aci-series-1`; layout shift 0;
   performance 72–83, limited by main-thread blocking time on this machine. The
   advisory 95 performance target remains a follow-up.
+- No commit, push, or remote deployment was performed during this verification.
+
+## Local release verification: December 2, 2026 (Devil 2)
+
+Version 3.0.0: Devil 2 merged from Trea Edwards's `trea-vercely` branch and featured, key
+art for every live game, and a UI pass at every screen size. Multi Player Obby is the
+only coming-soon game.
+
+- The merge brought Trea's catalog entry and screenshots without conflicts. The
+  outdated demo URL (`test-lemon-pi-19.vercel.app`, now HTTP 404) was replaced by
+  <https://devil2.vercel.app/>, and the slug moved to `devil-2`, with
+  `/games/devil-game` redirecting (308). Clean The Moon!'s old redirect was removed.
+- Each live game leads with key art: a wide cover for its carousel, seven-image gallery,
+  and Quick look, and a tighter card for the cover deck and library tile, which keeps
+  the key art on hover. The title screen is the second image. Every image URL carries
+  a hash of the file's bytes, so a replaced image is never served stale.
+- Lint, TypeScript, formatting, all 30 unit tests (including the footer version
+  matching `package.json`), catalog validation (4 games, 28 image references), the
+  production build, and `npm audit` (zero vulnerabilities) passed. A dead-code scan
+  found no unreferenced modules, unused CSS classes, or orphaned public files.
+- All 77 browser scenarios passed on the final build in Chrome, desktop Firefox, and
+  mobile WebKit, including library tiles lining up, the gallery lightbox sized to its
+  image, and the footer version (v3.0.0). Five that timed out while the machine was
+  under heavy load passed when rerun. Six documentation screenshots and the three
+  capture contact sheets were regenerated.
+- A responsive audit of all eight pages (the 404 included) at 29 screen sizes, from
+  320×568 phones through landscape phones and tablets to 3840×2160, found no sideways
+  scrolling, content past the screen edge, touch targets under 44px, text under 11px,
+  broken images, console errors, or CSP reports. A screenshot review of every size
+  found and fixed carousel controls covering key-art titles, lone words and chips on
+  their own lines, and tap targets in the footer, maker links, and gallery.
+- A crawl found no broken links, anchors, or images, and all three live game links
+  returned HTTP 200. Site copy uses American English and US dates, and names only
+  Playroom's own games.
+- Lighthouse was not rerun for this release.
 - No commit, push, or remote deployment was performed during this verification.

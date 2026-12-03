@@ -11,10 +11,11 @@ import { catalogNumber } from "@/lib/format";
 
 /**
  * One library tile. The title link covers the whole tile; the Play control sits
- * above it so both stay reachable. Hover or focus swaps in the first screenshot.
+ * above it so both stay reachable. The tile shows the game's key-art card (or its
+ * cover); hover and focus lift the tile and zoom that art, never swap it.
  */
 export function GameCard({ game, position }: { game: Game; position: number }) {
-  const alternate = game.screenshots[0];
+  const card = game.cardImage ?? game.coverImage;
   return (
     <li
       data-status={game.status}
@@ -30,22 +31,12 @@ export function GameCard({ game, position }: { game: Game; position: number }) {
         </div>
         <Image
           quality={60}
-          src={game.coverImage.src}
-          alt={game.coverImage.alt}
+          src={card.src}
+          alt={card.alt}
           fill
           sizes="(min-width: 1200px) 320px, (min-width: 640px) 45vw, 100vw"
           className="tile-cover"
         />
-        {alternate && (
-          <Image
-            quality={60}
-            src={alternate.src}
-            alt=""
-            fill
-            sizes="(min-width: 1200px) 320px, (min-width: 640px) 45vw, 100vw"
-            className="tile-alternate"
-          />
-        )}
         <span className="tile-number" aria-hidden="true">
           {catalogNumber(position)}
         </span>

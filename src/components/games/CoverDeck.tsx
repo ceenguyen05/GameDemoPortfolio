@@ -39,7 +39,7 @@ export function CoverDeck({ games }: { games: Game[] }) {
           >
             <Image
               quality={60}
-              src={game.coverImage.src}
+              src={(game.cardImage ?? game.coverImage).src}
               alt=""
               width={300}
               height={390}

@@ -1,21 +1,13 @@
-import { access } from "node:fs/promises";
-import { join } from "node:path";
+// Loading the catalog validates every entry and reads every image to compute its
+// content hash (src/lib/imageVersions.ts), so a bad entry or a missing asset
+// fails here, before `next build`, with a message naming the game.
 import { games } from "../src/content/games";
-async function main() {
-  for (const game of games) {
-    for (const asset of [game.coverImage, ...game.screenshots]) {
-      try {
-        await access(join(process.cwd(), "public", asset.src));
-      } catch {
-        throw new Error(
-          `[games] ${game.slug}: missing asset public${asset.src}`,
-        );
-      }
-    }
-  }
-  console.log(`Validated ${games.length} games and their assets.`);
-}
-main().catch((error: unknown) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+import { gameImages } from "../src/lib/imageVersions";
+
+const images = games.reduce(
+  (count, game) => count + gameImages(game).length,
+  0,
+);
+console.log(
+  `Validated ${games.length} games and their ${images} image assets.`,
+);

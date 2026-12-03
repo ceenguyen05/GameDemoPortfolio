@@ -79,7 +79,7 @@ export function LibraryFilter({
       <div
         role="group"
         aria-label="Filter games by status"
-        className="mt-8 flex flex-wrap gap-2"
+        className="library-filter mt-8 flex flex-wrap gap-2"
       >
         {options.map((option) => (
           <button

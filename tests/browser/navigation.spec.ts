@@ -54,7 +54,7 @@ for (const path of [
   "/makers",
   "/games/clean-the-moon",
   "/games/aci-series-1",
-  "/games/devil-game",
+  "/games/devil-2",
   "/games/untitled-obby",
   "/missing-page",
 ]) {

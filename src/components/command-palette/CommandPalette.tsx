@@ -80,13 +80,17 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
           <Keycap>{isMac ? "⌘ K" : "Ctrl K"}</Keycap>
         </span>
       </button>
+      {/* Phones: near the top, so the on-screen keyboard leaves the results visible. */}
       <Dialog
         open={open}
         onClose={() => setOpen(false)}
         labelId="command-title"
+        className="mt-[max(1rem,4dvh)] w-[min(40rem,calc(100%-2rem))] sm:mt-auto"
       >
         {open && (
-          <div className="command-panel">
+          // A column that fits the dialog: on short screens the results list
+          // shrinks, so the keyboard help below it is never cut off.
+          <div className="command-panel flex max-h-[calc(88dvh-2px)] flex-col">
             <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-1 sm:px-6">
               <h2 id="command-title" className="label text-muted">
                 Jump to a game or page
@@ -127,9 +131,12 @@ export function CommandPalette({ commands }: { commands: Command[] }) {
               }}
               className="block w-full border-b border-line bg-paper px-4 py-5 text-lg placeholder:text-muted focus-visible:outline-offset-[-2px] sm:px-6"
             />
+            {/* `relative` keeps the rows' visually hidden "(opens in a new tab)"
+                text inside this scroller; positioned against the dialog, it
+                stretched the dialog into scrolling on short screens. */}
             <div
               ref={list}
-              className="max-h-[50dvh] overflow-auto p-2"
+              className="relative max-h-[50dvh] min-h-0 overflow-auto p-2"
               onKeyDown={(event) => {
                 if (event.key !== "ArrowDown" && event.key !== "ArrowUp")
                   return;

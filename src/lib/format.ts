@@ -1,13 +1,13 @@
 import { createElement, type ReactNode } from "react";
 
-const dateFormat = new Intl.DateTimeFormat("en-GB", {
+const dateFormat = new Intl.DateTimeFormat("en-US", {
   day: "numeric",
   month: "short",
   year: "numeric",
   timeZone: "UTC",
 });
 
-/** "2026-11-09" → "9 Nov 2026" */
+/** "2026-11-09" → "Nov 9, 2026" */
 export function formatDate(isoDate: string): string {
   return dateFormat.format(new Date(`${isoDate}T00:00:00Z`));
 }

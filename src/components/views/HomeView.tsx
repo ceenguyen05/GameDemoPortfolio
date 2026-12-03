@@ -36,7 +36,11 @@ export function HomeView() {
             <span className="availability">
               <i aria-hidden="true" />
               {liveGames.length} ready to play
-              <span className="availability-divider">/</span>
+              {/* Screen readers hear a pause, not "slash". */}
+              <span className="availability-divider" aria-hidden="true">
+                /
+              </span>
+              <span className="sr-only">, </span>
               {games.length - liveGames.length} on the way
             </span>
           </div>

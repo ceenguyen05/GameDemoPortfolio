@@ -1,6 +1,12 @@
 "use client";
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 import type { GameImage } from "@/types/game";
 import { catalogNumber } from "@/lib/format";
 
@@ -17,6 +23,9 @@ const subscribeVisibility = (notify: () => void) => {
   return () => document.removeEventListener("visibilitychange", notify);
 };
 const getReducedMotion = () => window.matchMedia(motionQuery).matches;
+/** Keeps an image's subject in view when the carousel crops it (see GameImage.focus). */
+const focusStyle = (image: GameImage) =>
+  image.focus ? { objectPosition: image.focus } : undefined;
 const getVisible = () => document.visibilityState === "visible";
 // Start static on the server and before hydration (also the no-JS experience).
 const serverReducedMotion = () => true;
@@ -158,6 +167,7 @@ export function HeroPreview({
             quality={60}
             sizes={SIZES}
             className="object-cover"
+            style={focusStyle(below)}
           />
         )}
         <Image
@@ -177,6 +187,7 @@ export function HeroPreview({
             setReady(active.src);
           }}
           className={`preview-current object-cover ${below ? (ready === active.src ? "preview-enter" : "preview-loading") : ""}`}
+          style={focusStyle(active)}
         />
         {images.length > 1 && (
           <button
@@ -203,7 +214,9 @@ export function HeroPreview({
                 <path d="M4 3h3v10H4zm5 0h3v10H9z" />
               )}
             </svg>
-            {reducedMotion ? "Manual" : paused ? "Play" : "Pause"}
+            <span className="preview-playback-label">
+              {reducedMotion ? "Manual" : paused ? "Play" : "Pause"}
+            </span>
           </button>
         )}
         {images.length > 1 && (
@@ -254,6 +267,13 @@ export function HeroPreview({
             className="preview-options"
             role="group"
             aria-label="Choose a preview"
+            // Phones lay the buttons out in one row or two balanced rows.
+            style={
+              {
+                "--previews": images.length,
+                "--previews-half": Math.ceil(images.length / 2),
+              } as CSSProperties
+            }
             onKeyDown={(event) => {
               if (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
                 return;

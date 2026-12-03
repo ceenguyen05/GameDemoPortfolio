@@ -1,77 +1,62 @@
 # Playroom
 
-**Small games. Good company.**
-
-**[Explore Playroom](https://playroom-inc.vercel.app/)**
+**Small games. Good company.** · **[Explore Playroom](https://playroom-inc.vercel.app/)**
 
 ![Playroom's homepage](docs/images/screenshot.png)
 
-## Overview
-
-Playroom is a growing demo portfolio for browser-first games made by friends.
-It gives each project a place to show what it is, who made it, and how to play.
-
-Browse the collection, preview screenshots, save games for later, and explore
-individual game pages for controls and release notes. When something catches your
-eye, **Play now** opens the game on its own website in a new tab.
-
-The collection brings different genres and creators together under one welcoming
-design, built for discovering games and sharing them with friends.
+Playroom is a portfolio of browser-first games made by friends. Each live game gets
+a page with key art, screenshots, controls, release notes, and its maker's credits.
+**Play now** opens the game on its own site in a new tab.
 
 ## The collection
 
-| Game                  | About                                                        | Status      |
-| --------------------- | ------------------------------------------------------------ | ----------- |
-| **Clean The Moon!**   | Co-op lunar cleanup with low-gravity sweeping and automation | Play now    |
-| **ACI: Series 1**     | Tactical FPS with Search & Destroy and Zombies               | Play now    |
-| **Multi Player Obby** | Cooperative obstacle course                                  | Coming soon |
-| **Devil 2**           | Browser remake in development                                | Coming soon |
+| Game                                                                         | About                                                          | Status      |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------- |
+| **[Devil 2](https://playroom-inc.vercel.app/games/devil-2)**                 | Dark isometric action RPG with two classes and a dungeon quest | Play now    |
+| **[Clean The Moon!](https://playroom-inc.vercel.app/games/clean-the-moon)**  | Co-op lunar cleanup with low-gravity sweeping and automation   | Play now    |
+| **[ACI: Series 1](https://playroom-inc.vercel.app/games/aci-series-1)**      | Tactical FPS with Search & Destroy and Zombies                 | Play now    |
+| **[Multi Player Obby](https://playroom-inc.vercel.app/games/untitled-obby)** | Cooperative obstacle course                                    | Coming soon |
 
 ## Tech stack
 
-- **Next.js, React, and TypeScript** for the website.
-- **Tailwind CSS and CSS animations** for layout and motion.
-- **Playwright, ESLint, and Prettier** for browser checks and code quality.
-- **Vercel** for hosting, with **GitHub Actions** for automated checks.
-- **Security headers** restrict resources to the site's own origin in production
-  and prevent other sites from framing its pages.
+- **Next.js, React, TypeScript, and Tailwind CSS**, hosted on **Vercel**.
+- **Playwright, ESLint, and Prettier**. GitHub Actions audits dependencies, lints,
+  type-checks, runs unit tests, builds, and runs browser tests in Chromium, Firefox,
+  and WebKit on every push and pull request to `main`.
+- **Security headers** limit every resource to the site's own origin and block
+  framing. Image URLs carry a content hash, so a replaced image never shows stale.
 
 The games are separate projects with their own builds and technology.
 
 ## Run locally
 
-Playroom uses **Node 22** (pinned in `.nvmrc`) and **npm** only. `package-lock.json`
-is the lockfile that CI and Vercel install from. pnpm refuses to run here, and
-other package managers' lockfiles are git-ignored.
+Requires **Node 22** (`.nvmrc`) and **npm** (`package-lock.json` is the lockfile).
 
 ```sh
-nvm use            # or: fnm use (switches to Node 22)
-npm ci             # exact versions from package-lock.json
+nvm use
+npm ci
 npm run dev        # http://localhost:3000
 ```
 
-Checks, builds, browser tests, and Windows troubleshooting are in
-[Development & deployment](docs/DEPLOYING.md).
+Checks, builds, and browser tests: [Development & deployment](docs/DEPLOYING.md).
+
+## Repository layout
+
+| Path                   | Contents                                                       |
+| ---------------------- | -------------------------------------------------------------- |
+| `src/content/`         | Game catalog and maker profiles, the site's source of truth    |
+| `src/app/`             | Routes, metadata, social images, sitemap, and robots           |
+| `src/components/`      | Game, layout, search, maker, and shared UI components          |
+| `src/lib/`             | Catalog validation, redirects, security headers, image hashing |
+| `public/games/<slug>/` | Each game's key art, title screen, and screenshots (WebP)      |
+| `tests/`               | Unit tests and Playwright browser checks                       |
+| `docs/`                | Decisions, design, deployment, and capture records             |
 
 ## Credits
 
-- Casey Nguyen — creator of Playroom,
-  Clean The Moon!, ACI: Series 1, and Multi Player Obby.
+- **Casey Nguyen**: Playroom, Clean The Moon!, ACI: Series 1, and Multi Player Obby.
   [GitHub](https://github.com/ceenguyen05) ·
   [LinkedIn](https://www.linkedin.com/in/caseynguyen2327)
-- **Trea Edwards** — creator of the Devil 2 browser project.
-
-Each game's page includes its creator's credits and available links.
-The makers page brings those profiles together, with GitHub, LinkedIn, and email
-links where supplied.
-
-## What's next
-
-Playroom will grow as more games and demos become ready to share. Upcoming projects
-will gain gameplay previews, controls, and launch links as development progresses.
-The goal is to keep the collection easy to explore while giving every new game
-room to stand out.
-
----
-
-[Development & deployment](docs/DEPLOYING.md) · [Adding a game](docs/ADDING_A_GAME.md) · [Maintaining maker profiles](docs/MAKERS.md)
+- **Trea Edwards**: Devil 2.
+  [GitHub](https://github.com/64trea) ·
+  [LinkedIn](https://www.linkedin.com/in/trea-edwards/)

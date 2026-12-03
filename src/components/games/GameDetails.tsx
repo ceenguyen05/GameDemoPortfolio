@@ -67,7 +67,10 @@ export function GameDetails({ game }: { game: Game }) {
             {live ? "Ready when you are" : statusLabels[game.status]}
           </p>
           <h2 id="launch-title" className="mt-3 text-h2">
-            {live ? `Play ${game.title}.` : "Not playable yet."}
+            {/* No second stop after a title that ends in its own, like "Clean The Moon!". */}
+            {live
+              ? `Play ${game.title}${/[.!?]$/.test(game.title) ? "" : "."}`
+              : "Not playable yet."}
           </h2>
           <p className="mt-3 text-muted">
             {live

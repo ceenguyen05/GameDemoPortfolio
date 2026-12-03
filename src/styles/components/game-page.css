@@ -32,15 +32,21 @@
     font-size: 14px;
     margin-top: 12px;
   }
+  /* Shared with the makers page. Each link is a full-height (44px) target for
+     fingers: the padding makes the height, so the row sits close to the bio and
+     the links' own padding supplies the space above the visible text. */
   .developer-links {
     display: flex;
-    gap: 15px;
+    gap: 0 18px;
     flex-wrap: wrap;
-    margin-top: 20px;
+    margin-top: 8px;
     font-size: 13px;
     overflow-wrap: anywhere;
   }
   .developer-links a {
+    display: inline-block;
+    padding: 11px 0;
+    line-height: 22px;
     text-decoration: underline;
     text-underline-offset: 5px;
     text-decoration-color: var(--line-strong);

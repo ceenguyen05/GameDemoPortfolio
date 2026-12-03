@@ -30,7 +30,7 @@ export function Gallery({ images }: { images: GameImage[] }) {
           Gallery
         </h2>
         <p className="label text-muted">
-          {images.length} {images.length === 1 ? "capture" : "captures"}
+          {images.length} {images.length === 1 ? "image" : "images"}
         </p>
       </div>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2">
@@ -59,7 +59,7 @@ export function Gallery({ images }: { images: GameImage[] }) {
                   <span className="sr-only">Enlarge: {image.alt}. </span>
                   {catalogNumber(position + 1)} — {image.caption}
                 </span>
-                <span aria-hidden="true">
+                <span aria-hidden="true" className="shrink-0 whitespace-nowrap">
                   Enlarge <Arrow />
                 </span>
               </span>
@@ -72,7 +72,12 @@ export function Gallery({ images }: { images: GameImage[] }) {
         open={selected !== null}
         onClose={() => setSelected(null)}
         labelId="lightbox-title"
-        className="w-[min(75rem,calc(100%-2rem))]"
+        // Sized to the image, with no side bands: every gallery image is 16:9,
+        // so the frame is the widest 16:9 box that fits the screen less 1rem
+        // margins, and whose height plus the two 48px bars and the 1px borders
+        // (6.25rem) stays within the dialog's 88dvh cap. Never wider than the
+        // 1920px source.
+        className="w-[min(calc(100%-2rem),calc((88dvh-6.25rem)*16/9),120rem)]"
         // On the dialog, not an inner element: clicking the image focuses the
         // <dialog> itself, and the arrows must still step through images.
         onKeyDown={(event) => {
@@ -83,8 +88,8 @@ export function Gallery({ images }: { images: GameImage[] }) {
         }}
       >
         <div>
-          <div className="flex items-center justify-between gap-4 border-b border-line px-4 py-1 sm:px-6">
-            <h2 id="lightbox-title" className="label">
+          <div className="flex h-12 items-center justify-between gap-4 border-b border-line px-4 sm:px-6">
+            <h2 id="lightbox-title" className="label min-w-0 truncate">
               {catalogNumber(index + 1)} — {current.caption}
             </h2>
             <button
@@ -92,7 +97,7 @@ export function Gallery({ images }: { images: GameImage[] }) {
               autoFocus
               data-initial-focus
               onClick={() => setSelected(null)}
-              className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 text-sm font-semibold"
             >
               Close <Keycap>Esc</Keycap>
             </button>
@@ -102,10 +107,10 @@ export function Gallery({ images }: { images: GameImage[] }) {
             alt={current.alt}
             width={current.width}
             height={current.height}
-            sizes="(min-width: 1232px) 1200px, 100vw"
-            className="block h-auto max-h-[70dvh] w-full bg-ink object-contain"
+            sizes="(min-width: 1952px) 1920px, calc(100vw - 2rem)"
+            className="block aspect-video w-full object-cover"
           />
-          <div className="flex items-center justify-between gap-4 border-t border-line px-2 py-1 sm:px-4">
+          <div className="flex h-12 items-center justify-between gap-4 border-t border-line px-2 sm:px-4">
             <Button variant="text" onClick={() => step(-1)}>
               <span aria-hidden="true">←</span> Previous
             </Button>

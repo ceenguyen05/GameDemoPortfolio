@@ -23,11 +23,17 @@ their games at it. A basic profile appears automatically. Add a matching entry i
 `makerProfiles.ts` for an extended background. Preserve slugs after publishing:
 game cards and shared `/makers#slug` links use them as stable anchors.
 
+Makers appear in the order `developers.ts` declares them (`makerOrder`), so the
+featured game never reorders the page; makers not listed there follow in catalog order.
+
 Only publish information supplied or confirmed by the maker. Casey's background
-comes from his supplied resume and this repository. Trea's electrical engineering,
-game development, and AI interests were supplied by Casey on November 11, 2026.
-No employer, degree, contact details, or unconfirmed game features are inferred for
-Trea. Existing ACI performance and EEG metrics are resume claims, not benchmarks
+comes from his supplied resume and this repository. Trea's role (sustaining and
+electrical engineer at Applied Concepts, full time since May 2026), his electrical
+engineering, AI, and web application work, and his GitHub, LinkedIn, and email were
+supplied by Casey on December 2, 2026; his Devil 2 entry describes the live v1.0.0
+build. No degree, location, or unverified game features are inferred for Trea, and
+Devil 2 shows no source link because its repository is private. Existing ACI
+performance and EEG metrics are resume claims, not benchmarks
 rerun by this website. The profile does not publish the resume's phone number.
 
 ## Interaction and checks

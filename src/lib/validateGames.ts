@@ -1,10 +1,13 @@
 import type { Game } from "../types/game";
 import { contrastRatio } from "./color";
+import { gameImages, imagePath, VERSION_QUERY } from "./imageVersions";
 import { theme } from "./theme";
 
 /** Lowercase words separated by hyphens: game slugs, former slugs, maker slugs. */
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+/** An image focus point: horizontal and vertical percentages, "0% 50%". */
+const FOCUS = /^(?:100|[1-9]?\d)% (?:100|[1-9]?\d)%$/;
 /** Covers and screenshots must be raster so the image optimizer can resize them. */
 const RASTER = /\.(webp|avif|png|jpe?g)$/i;
 
@@ -106,18 +109,24 @@ export function validateGames(entries: Game[]): Game[] {
         `accentColor ${game.accentColor} has ${contrast.toFixed(2)}:1 contrast against the dark glyph color ${theme.onAccent}; pick a lighter color (needs 3:1)`,
       );
 
-    for (const asset of [game.coverImage, ...game.screenshots]) {
-      if (
-        !asset.src.startsWith(`/games/${game.slug}/`) ||
-        asset.src.includes("..")
-      )
+    for (const asset of gameImages(game)) {
+      const path = imagePath(asset.src);
+      const query = asset.src.slice(path.length);
+      if (!path.startsWith(`/games/${game.slug}/`) || path.includes(".."))
         fail(`${asset.src}: images must live in public/games/${game.slug}/`);
-      if (!RASTER.test(asset.src))
+      // The only query an image may carry is the content hash added by imageVersions.
+      if (query && !VERSION_QUERY.test(query))
+        fail(`${asset.src}: image paths take no query string`);
+      if (!RASTER.test(path))
         fail(
           `${asset.src}: use WebP, AVIF, PNG or JPEG. SVG images render on the main thread and slow the page; render concept art with "npm run render:covers"`,
         );
       if (!asset.alt.trim() || asset.width <= 0 || asset.height <= 0)
         fail(`${asset.src}: needs alt text and positive width/height`);
+      if (asset.focus !== undefined && !FOCUS.test(asset.focus))
+        fail(
+          `${asset.src}: focus "${asset.focus}" must be two percentages, like "0% 50%"`,
+        );
     }
 
     if (game.releaseDate !== null && !isDate(game.releaseDate))

@@ -56,7 +56,13 @@ export function GameHero({
           }
         >
           {name}
-          {subtitle && <span>{subtitle}</span>}
+          {subtitle && (
+            <>
+              {/* The colon is shown as a line break, but read aloud: "ACI: Series 1". */}
+              <span className="sr-only">: </span>
+              <span>{subtitle}</span>
+            </>
+          )}
         </Heading>
         <p className="feature-tagline">{game.tagline}</p>
         <p className="feature-description">{game.description.short}</p>

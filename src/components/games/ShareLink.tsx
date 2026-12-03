@@ -6,7 +6,7 @@ import { breakAtSlashes, displayUrl } from "@/lib/format";
 const noChanges = () => () => {};
 
 /**
- * The fact sheet's /play/<slug> link, labelled with the host this page is
+ * The fact sheet's /play/<slug> link, labeled with the host this page is
  * served from, so the text matches what the link and "Copy game link" open
  * (production, a preview deploy, or a local server). The prerendered HTML
  * shows the production host; the browser swaps in its own after hydration.

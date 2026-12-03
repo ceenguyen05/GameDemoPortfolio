@@ -5,20 +5,34 @@ import { games, liveGames } from "../src/content/games";
 import { validateGames } from "../src/lib/validateGames";
 import { createGameRedirects } from "../src/lib/gameRedirects";
 import { contrastRatio } from "../src/lib/color";
+import { formatDate } from "../src/lib/format";
+import { siteConfig } from "../src/lib/siteConfig";
 import { theme } from "../src/lib/theme";
 import type { Game } from "../src/types/game";
 
 const live = liveGames[0];
 const upcoming = games.find((game) => game.status !== "live")!;
+const bySlug = (slug: string) => games.find((game) => game.slug === slug)!;
 
-test("the catalog itself is valid and features Clean The Moon!", () => {
+test("the catalog itself is valid and features Devil 2", () => {
   assert.doesNotThrow(() => validateGames(games));
-  assert.equal(live.slug, "clean-the-moon");
-  assert.equal(live.playUrl, "https://cleanthemoon.vercel.app/");
+  assert.equal(live.slug, "devil-2");
+  assert.equal(live.playUrl, "https://devil2.vercel.app/");
   assert.deepEqual(
     liveGames.map((game) => game.slug),
-    ["clean-the-moon", "aci-series-1"],
+    ["devil-2", "clean-the-moon", "aci-series-1"],
   );
+  assert.deepEqual(
+    games.filter((game) => game.status !== "live").map((game) => game.slug),
+    ["untitled-obby"],
+  );
+});
+
+test("each live game's gallery opens on its key art cover, then its title screen", () => {
+  for (const game of liveGames) {
+    assert.equal(game.screenshots[0]?.src, game.coverImage.src, game.slug);
+    assert.match(game.screenshots[1]?.src ?? "", /\/title\.webp/, game.slug);
+  }
 });
 
 test("rejects duplicate slugs with a clear content error", () => {
@@ -107,20 +121,22 @@ test("rejects accents too dark to sit behind dark glyphs", () => {
 });
 
 test("play links redirect temporarily; a renamed game's old pages redirect permanently", () => {
+  const devil = "https://devil2.vercel.app/";
   const moon = "https://cleanthemoon.vercel.app/";
   assert.deepEqual(createGameRedirects(games), [
+    { source: "/play/devil-2", destination: devil, permanent: false },
+    {
+      source: "/games/devil-game",
+      destination: "/games/devil-2",
+      permanent: true,
+    },
+    {
+      source: "/games/devil-game/:path+",
+      destination: "/games/devil-2/:path+",
+      permanent: true,
+    },
+    { source: "/play/devil-game", destination: devil, permanent: false },
     { source: "/play/clean-the-moon", destination: moon, permanent: false },
-    {
-      source: "/games/moon-sweeper",
-      destination: "/games/clean-the-moon",
-      permanent: true,
-    },
-    {
-      source: "/games/moon-sweeper/:path+",
-      destination: "/games/clean-the-moon/:path+",
-      permanent: true,
-    },
-    { source: "/play/moon-sweeper", destination: moon, permanent: false },
     {
       source: "/play/aci-series-1",
       destination: "https://aci-series1.vercel.app/",
@@ -134,16 +150,17 @@ test("play links redirect temporarily; a renamed game's old pages redirect perma
 
 test("rejects former slugs that are malformed or already taken", () => {
   assert.throws(
-    () => validateGames([{ ...live, formerSlugs: ["Moon Sweeper"] }]),
-    /formerSlugs "Moon Sweeper" must be lowercase/,
+    () => validateGames([{ ...live, formerSlugs: ["Old Name"] }]),
+    /formerSlugs "Old Name" must be lowercase/,
   );
-  const aci = games.find((game) => game.slug === "aci-series-1")!;
+  const devil = bySlug("devil-2");
+  const aci = bySlug("aci-series-1");
   assert.throws(
-    () => validateGames([live, { ...aci, formerSlugs: ["clean-the-moon"] }]),
+    () => validateGames([devil, { ...aci, formerSlugs: ["devil-2"] }]),
     /already in use/,
   );
   assert.throws(
-    () => validateGames([live, { ...aci, formerSlugs: ["moon-sweeper"] }]),
+    () => validateGames([devil, { ...aci, formerSlugs: ["devil-game"] }]),
     /already in use/,
   );
 });
@@ -155,6 +172,7 @@ test("a new game entry automatically creates a new redirect", () => {
     formerSlugs: [],
     playUrl: "https://another.example/",
     coverImage: { ...live.coverImage, src: "/games/another-game/cover.webp" },
+    cardImage: undefined,
     screenshots: [],
   } satisfies Game;
   assert.equal(
@@ -168,6 +186,13 @@ test("rejects cross-project asset paths", () => {
     () =>
       validateGames([
         { ...live, coverImage: { ...live.coverImage, src: "/other.webp" } },
+      ]),
+    /images must live/,
+  );
+  assert.throws(
+    () =>
+      validateGames([
+        { ...live, cardImage: { ...live.coverImage, src: "/other.webp" } },
       ]),
     /images must live/,
   );
@@ -196,10 +221,7 @@ test("creator names and links are validated per game", () => {
       ]),
     /developer.email/,
   );
-  assert.equal(
-    games.find((game) => game.slug === "devil-game")?.developer.name,
-    "Trea Edwards",
-  );
+  assert.equal(bySlug("devil-2").developer.name, "Trea Edwards");
 });
 
 test("rejects SVG covers, which are slow to render as images", () => {
@@ -229,4 +251,27 @@ test("theme.ts matches the CSS tokens it mirrors", () => {
   assert.equal(token("on-accent"), onAccent);
   for (const [name, value] of Object.entries(rest))
     assert.equal(token(name), value, name);
+});
+
+test("the footer's site version matches package.json", () => {
+  const pkg = JSON.parse(
+    readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+  ) as { version: string };
+  assert.match(siteConfig.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(siteConfig.version, pkg.version);
+});
+
+test("image focus points must be two percentages", () => {
+  const withFocus = (focus: string) => ({
+    ...live,
+    coverImage: { ...live.coverImage, focus },
+  });
+  assert.doesNotThrow(() => validateGames([withFocus("0% 50%")]));
+  for (const focus of ["left", "0 50%", "50%", "101% 0%", "0% 50%; color: red"])
+    assert.throws(() => validateGames([withFocus(focus)]), /focus/, focus);
+});
+
+test("dates read in American English", () => {
+  assert.equal(formatDate("2026-11-09"), "Nov 9, 2026");
+  assert.equal(formatDate("2026-12-02"), "Dec 2, 2026");
 });

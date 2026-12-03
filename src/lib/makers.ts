@@ -1,8 +1,13 @@
 import type { Game } from "../types/game";
 import type { Developer } from "../types/developer";
 
-/** Derive credits from the catalog so new games cannot drift from maker pages. */
-export function getMakers(games: Game[]) {
+/**
+ * Derive credits from the catalog so new games cannot drift from maker pages.
+ * Makers follow `order` (developer slugs in display order) so changing the
+ * featured game never reshuffles /makers; anyone not listed follows in catalog
+ * order.
+ */
+export function getMakers(games: Game[], order: readonly string[] = []) {
   const makers = new Map<string, { developer: Developer; games: Game[] }>();
   for (const game of games) {
     const slug = game.developer.slug;
@@ -10,5 +15,11 @@ export function getMakers(games: Game[]) {
     if (maker) maker.games.push(game);
     else makers.set(slug, { developer: game.developer, games: [game] });
   }
-  return [...makers.values()];
+  const rank = (slug: string) => {
+    const index = order.indexOf(slug);
+    return index === -1 ? order.length : index;
+  };
+  return [...makers.values()].sort(
+    (a, b) => rank(a.developer.slug) - rank(b.developer.slug),
+  );
 }

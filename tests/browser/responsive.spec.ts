@@ -11,9 +11,19 @@ const pages = [
 
 test("visitors can search and preview games", async ({ page }) => {
   await open(page, "/");
-  await page
-    .getByRole("button", { name: /Quick look: Clean The Moon!/ })
-    .click();
+  const quickLook = page.getByRole("button", {
+    name: /Quick look: Clean The Moon!/,
+  });
+  // Like a visitor: the pointer enters the tile, the tile finishes lifting
+  // toward it (a 0.2s hover transition on fine pointers), then they click.
+  // Clicking mid-lift could land beside the moving button in Firefox.
+  await quickLook.hover();
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every((animation) => animation.playState !== "running"),
+  );
+  await quickLook.click();
   const dialog = page.getByRole("dialog");
   await expect(
     dialog.getByRole("heading", { name: "Clean The Moon!" }),
@@ -69,3 +79,36 @@ for (const [width, height] of [
     expect(problems).toEqual([]);
   });
 }
+
+test("library tiles in a row line up their launch controls at every width", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const width of [768, 1024, 1199, 1200, 1280, 1366, 1440, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open(page, "/");
+    // Each row's Play/Coming soon controls, "Details" links, and host lines share
+    // a top edge, whatever the host's length or the game's status.
+    const spread = await page.evaluate(() => {
+      const rows = new Map<number, HTMLElement[]>();
+      for (const tile of document.querySelectorAll<HTMLElement>(".game-tile")) {
+        const top = Math.round(tile.getBoundingClientRect().top);
+        rows.set(top, [...(rows.get(top) ?? []), tile]);
+      }
+      const top = (tile: HTMLElement, selector: string) =>
+        tile.querySelector(selector)!.getBoundingClientRect().top;
+      let worst = 0;
+      for (const tiles of rows.values())
+        for (const selector of [
+          ".play-launch > :first-child",
+          ".tile-details",
+          ".play-launch > p",
+        ]) {
+          const tops = tiles.map((tile) => top(tile, selector));
+          worst = Math.max(worst, Math.max(...tops) - Math.min(...tops));
+        }
+      return worst;
+    });
+    expect(spread, `${width}px`).toBeLessThanOrEqual(1);
+  }
+});
