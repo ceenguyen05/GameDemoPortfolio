@@ -356,7 +356,7 @@ export const games: Game[] = withImageVersions(
         "Web Audio",
         "Node.js",
         "WebSockets",
-        "Neon (PostgreSQL)",
+        "PostgreSQL",
       ],
       playUrl: "https://aci-series1.vercel.app/",
       repoUrl: "https://github.com/ceenguyen05/ACI-Series1",
