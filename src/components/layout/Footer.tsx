@@ -16,7 +16,7 @@ export function Footer() {
           <p>Small games. Good company.</p>
         </div>
         <div className="footer-nav">
-          <Link prefetch={false} href="/#library">
+          <Link prefetch={false} href="/games">
             Find a game <Arrow />
           </Link>
           <Link prefetch={false} href="/about">

@@ -1,19 +1,34 @@
 "use client";
 import Image from "next/image";
 import { useState } from "react";
-import type { GameImage } from "@/types/game";
+import type { GameImage, GameTrailer } from "@/types/game";
 import { Arrow } from "@/components/ui/Arrow";
 import { Dialog } from "@/components/ui/Dialog";
 import { Button } from "@/components/ui/Button";
 import { Keycap } from "@/components/ui/Keycap";
 import { catalogNumber } from "@/lib/format";
+import { Trailer } from "@/components/games/Trailer";
+
+const LEAD_SIZES = "(min-width: 1440px) 900px, (min-width: 1024px) 62vw, 100vw";
 
 /**
  * Screenshot grid with a lightbox. The first image runs full width. The
  * lightbox is a native modal dialog: ← → step through images, Esc closes,
- * and focus returns to the thumbnail that opened it.
+ * and focus returns to the thumbnail that opened it. With a trailer, the first
+ * image is its poster: a play button plays it in place, and a link below still
+ * enlarges the image.
  */
-export function Gallery({ images }: { images: GameImage[] }) {
+export function Gallery({
+  images,
+  title,
+  trailer,
+}: {
+  images: GameImage[];
+  /** The game's title, for the trailer's accessible names. */
+  title: string;
+  /** Plays over the first image. */
+  trailer?: GameTrailer;
+}) {
   const [selected, setSelected] = useState<number | null>(null);
   if (!images.length) return null;
   const index = selected ?? 0;
@@ -34,38 +49,93 @@ export function Gallery({ images }: { images: GameImage[] }) {
         </p>
       </div>
       <ul className="mt-6 grid gap-4 sm:grid-cols-2">
-        {images.map((image, position) => (
-          <li key={image.src} className={position === 0 ? "sm:col-span-2" : ""}>
-            <button
-              type="button"
-              onClick={() => setSelected(position)}
-              className="group block w-full text-left"
-            >
-              <span className="relative block aspect-video overflow-hidden rounded-[10px] border border-line bg-sunken transition-colors duration-100 group-hover:border-game">
+        {images.map((image, position) =>
+          position === 0 && trailer ? (
+            <li key={image.src} className="sm:col-span-2">
+              <div className="relative aspect-video overflow-hidden rounded-[10px] border border-line bg-sunken">
                 <Image
                   src={image.src}
-                  alt=""
+                  alt={image.alt}
                   fill
-                  sizes={
-                    position === 0
-                      ? "(min-width: 1440px) 900px, (min-width: 1024px) 62vw, 100vw"
-                      : "(min-width: 1440px) 450px, (min-width: 1024px) 31vw, (min-width: 640px) 50vw, 100vw"
-                  }
-                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  sizes={LEAD_SIZES}
+                  className="object-cover"
                 />
-              </span>
-              <span className="mt-2 flex justify-between gap-4 font-mono text-xs text-muted">
+                <Trailer trailer={trailer} title={title} poster={image.src} />
+              </div>
+              <div className="mt-2 flex justify-between gap-4 font-mono text-xs text-muted">
                 <span>
+                  {catalogNumber(1)} — {trailer.caption}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelected(0)}
+                  // A 44px target that keeps the caption row as tall as the others.
+                  className="-my-3.5 inline-flex min-h-11 shrink-0 items-center whitespace-nowrap transition-colors duration-100 hover:text-ink"
+                >
                   <span className="sr-only">Enlarge: {image.alt}. </span>
-                  {catalogNumber(position + 1)} — {image.caption}
+                  <span aria-hidden="true">
+                    Enlarge <Arrow />
+                  </span>
+                </button>
+              </div>
+              {trailer.credit && (
+                <p className="font-mono text-xs text-muted">
+                  {trailer.credit.url ? (
+                    // py-1 gives the line a 24px tap target on touch screens.
+                    <a
+                      href={trailer.credit.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block py-1 underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+                    >
+                      {trailer.credit.text}
+                      <span className="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    trailer.credit.text
+                  )}
+                </p>
+              )}
+            </li>
+          ) : (
+            <li
+              key={image.src}
+              className={position === 0 ? "sm:col-span-2" : ""}
+            >
+              <button
+                type="button"
+                onClick={() => setSelected(position)}
+                className="group block w-full text-left"
+              >
+                <span className="relative block aspect-video overflow-hidden rounded-[10px] border border-line bg-sunken transition-colors duration-100 group-hover:border-game">
+                  <Image
+                    src={image.src}
+                    alt=""
+                    fill
+                    sizes={
+                      position === 0
+                        ? LEAD_SIZES
+                        : "(min-width: 1440px) 450px, (min-width: 1024px) 31vw, (min-width: 640px) 50vw, 100vw"
+                    }
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  />
                 </span>
-                <span aria-hidden="true" className="shrink-0 whitespace-nowrap">
-                  Enlarge <Arrow />
+                <span className="mt-2 flex justify-between gap-4 font-mono text-xs text-muted">
+                  <span>
+                    <span className="sr-only">Enlarge: {image.alt}. </span>
+                    {catalogNumber(position + 1)} — {image.caption}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 whitespace-nowrap"
+                  >
+                    Enlarge <Arrow />
+                  </span>
                 </span>
-              </span>
-            </button>
-          </li>
-        ))}
+              </button>
+            </li>
+          ),
+        )}
       </ul>
 
       <Dialog

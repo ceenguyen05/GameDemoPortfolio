@@ -24,7 +24,7 @@ export function Header() {
           <span className="brand-period">.</span>
         </Link>
         <nav aria-label="Main" className="main-nav">
-          <Link prefetch={false} href="/#library">
+          <Link prefetch={false} href="/games">
             The games
           </Link>
           <Link prefetch={false} href="/about">

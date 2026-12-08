@@ -5,17 +5,22 @@
 ![Playroom's homepage](docs/images/screenshot.png)
 
 Playroom is a portfolio of browser-first games made by friends. Each live game gets
-a page with key art, screenshots, controls, release notes, and its maker's credits.
-**Play now** opens the game on its own site in a new tab.
+a page with key art, screenshots (and a trailer when it has one), controls, release
+notes, and its maker's credits. **Play now** opens the game on its own site in a new
+tab.
 
 ## The collection
 
-| Game                                                                         | About                                                          | Status      |
-| ---------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------- |
-| **[Devil 2](https://playroom-inc.vercel.app/games/devil-2)**                 | Dark isometric action RPG with two classes and a dungeon quest | Play now    |
-| **[Clean The Moon!](https://playroom-inc.vercel.app/games/clean-the-moon)**  | Co-op lunar cleanup with low-gravity sweeping and automation   | Play now    |
-| **[ACI: Series 1](https://playroom-inc.vercel.app/games/aci-series-1)**      | Tactical FPS with Search & Destroy and Zombies                 | Play now    |
-| **[Multi Player Obby](https://playroom-inc.vercel.app/games/untitled-obby)** | Cooperative obstacle course                                    | Coming soon |
+Four picks lead the home page; the [game library](https://playroom-inc.vercel.app/games)
+lists every game, and [the makers](https://playroom-inc.vercel.app/makers) page
+introduces who built them.
+
+| Game                                                                        | About                                                          | Status   |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------- | -------- |
+| **[Prism Dash](https://playroom-inc.vercel.app/games/prism-dash)**          | Platformer: 20 courses, five worlds, three forms               | Play now |
+| **[Clean The Moon!](https://playroom-inc.vercel.app/games/clean-the-moon)** | Co-op lunar cleanup with low-gravity sweeping and automation   | Play now |
+| **[ACI: Series 1](https://playroom-inc.vercel.app/games/aci-series-1)**     | Tactical FPS with Search & Destroy and Zombies                 | Play now |
+| **[Devil 2](https://playroom-inc.vercel.app/games/devil-2)**                | Dark isometric action RPG with two classes and a dungeon quest | Play now |
 
 ## Tech stack
 
@@ -48,13 +53,13 @@ Checks, builds, and browser tests: [Development & deployment](docs/DEPLOYING.md)
 | `src/app/`             | Routes, metadata, social images, sitemap, and robots           |
 | `src/components/`      | Game, layout, search, maker, and shared UI components          |
 | `src/lib/`             | Catalog validation, redirects, security headers, image hashing |
-| `public/games/<slug>/` | Each game's key art, title screen, and screenshots (WebP)      |
+| `public/games/<slug>/` | Each game's key art, title screen, screenshots, and trailer    |
 | `tests/`               | Unit tests and Playwright browser checks                       |
 | `docs/`                | Decisions, design, deployment, and capture records             |
 
 ## Credits
 
-- **Casey Nguyen**: Playroom, Clean The Moon!, ACI: Series 1, and Multi Player Obby.
+- **Casey Nguyen**: Playroom, Prism Dash, Clean The Moon!, and ACI: Series 1.
   [GitHub](https://github.com/ceenguyen05) ·
   [LinkedIn](https://www.linkedin.com/in/caseynguyen2327)
 - **Trea Edwards**: Devil 2.

@@ -2,7 +2,8 @@
 @layer components {
   .collection-about {
     max-width: 950px;
-    padding: 50px 0;
+    /* Same top space as the makers and library introductions. */
+    padding: 84px 0 50px;
   }
   .collection-about h1 {
     margin: 25px 0 35px;
@@ -69,6 +70,9 @@
   }
   .about-notes > div {
     padding: 26px;
+  }
+  .collection-about {
+    padding-top: 48px;
   }
   .collection-about > p:not(.label) {
     font-size: 16px;

@@ -8,7 +8,7 @@ export const developers = {
   casey: {
     slug: "casey-nguyen",
     name: "Casey Nguyen",
-    bio: "Software engineer at Applied Concepts pursuing an M.S. in AI at UT Austin. Creator of Playroom, ACI: Series 1, and Clean The Moon!, building full-stack web applications and real-time multiplayer games.",
+    bio: "Software engineer at Applied Concepts pursuing an M.S. in AI at UT Austin. Creator of Playroom, Prism Dash, Clean The Moon!, and ACI: Series 1, building full-stack web applications and real-time multiplayer games.",
     githubUrl: "https://github.com/ceenguyen05",
     linkedinUrl: "https://www.linkedin.com/in/caseynguyen2327",
     email: "ceen2327@gmail.com",

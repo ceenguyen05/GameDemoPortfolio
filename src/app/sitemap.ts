@@ -4,6 +4,7 @@ import { siteConfig } from "@/lib/siteConfig";
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: siteConfig.url, priority: 1 },
+    { url: `${siteConfig.url}/games`, priority: 0.8 },
     { url: `${siteConfig.url}/about`, priority: 0.5 },
     { url: `${siteConfig.url}/makers`, priority: 0.7 },
     ...games.map((game) => ({

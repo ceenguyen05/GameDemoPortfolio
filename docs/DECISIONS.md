@@ -12,18 +12,26 @@ behavior are described in [DESIGN.md](DESIGN.md).
 - **Creators are credited per game and on `/makers`.** Shared identities and links
   live in `developers.ts`; extended profiles live in `makerProfiles.ts`. The directory
   derives each maker's games from the catalog. Home and About retain the hub identity.
-- **Games:** Devil 2, Clean The Moon!, and ACI: Series 1 are live, with Devil 2 featured
-  first as the newest release. Multi Player Obby is browser-first and coming soon.
+- **Games:** Prism Dash, Clean The Moon!, ACI: Series 1, and Devil 2 are all live,
+  in that order everywhere. Prism Dash, the newest release, leads the catalog and is
+  the home page spotlight (`FEATURED_SLUG`), as confirmed by Casey on December 7, 2026.
+  With nothing coming soon, the home page's "on the way" count, the library's Coming
+  soon filter, and copy about upcoming games stay hidden until one is added.
+- **Prism Dash** replaced the Multi Player Obby placeholder on December 7, 2026,
+  listed at version 1.0.0 and released that day. Copy, controls, tech stack, and
+  release notes come from the game's repository; its accent is the game's own mint.
+  The obby's page is retired, not redirected (Casey's choice): `/games/untitled-obby`
+  is a 404. See [PRISM_DASH_CAPTURES.md](PRISM_DASH_CAPTURES.md).
 - **Devil 2** (by Trea Edwards) was merged from his `trea-vercely` branch and is listed
   at version 1.0.0, released December 2, 2026, as confirmed by Casey. His description,
   genre, and two screenshots are kept; controls come from the game's Field notes, and
   the release notes, tech stack, and three more captures come from the live build.
   See [DEVIL2_CAPTURES.md](DEVIL2_CAPTURES.md).
-- **Clean The Moon!** is listed at
-  version 1.0.0, released December 1, 2026, as confirmed by Casey. Copy, controls, and
+- **Clean The Moon!** is listed at version 1.2.2, as confirmed by Casey (December 7,
+  2026), keeping the December 1, 2026 release date and notes. Copy, controls, and
   release notes come from the game's README and player guide; captures are real
   production v1.0.0 screenshots. See [MOON_CAPTURES.md](MOON_CAPTURES.md).
-- **ACI: Series 1** is listed at version 1.8.0, as confirmed by Casey, with the existing
+- **ACI: Series 1** is listed at version 1.8.2, as confirmed by Casey, with the existing
   feature list. Its screenshots remain real captures of v1.7.6; see
   [ACI_CAPTURES.md](ACI_CAPTURES.md).
 - **Key art:** each live game has two key-art images with its title, made from the
@@ -32,11 +40,20 @@ behavior are described in [DESIGN.md](DESIGN.md).
   shot. The wide one is the game's cover, its main image: the carousel, Quick look,
   and makers page. A tighter card (`cardImage`) keeps the title and characters in
   the narrow cover deck and library tile. Casey chose this on December 2, 2026.
-- **Galleries** open with the key art (the cover), then the title screen
-  (`title.webp`), then the gameplay captures. Seven images fill the gallery's
+  Prism Dash uses its own thumbnail as the cover and library tile (its title fits
+  that crop), and a portrait `deckImage` (the thumbnail with its title restacked)
+  for the deck card only, as Casey asked on December 7, 2026.
+- **Trailers** are self-hosted (`trailer` in the catalog, an .mp4 content-hashed like
+  the images) and play over the cover: a Play trailer button on the cover's bottom
+  edge, so it never hides the art's subject, in the spotlight, the game page hero,
+  and the first gallery slot. The video loads only on that click, plays with sound
+  and native controls, and holds the slideshow until it ends or another preview is
+  chosen. A license credit, when required, sits under it in the gallery.
+- **Galleries** open with the key art (the cover, which plays the trailer when the game
+  has one), then the title screen (`title.webp`), then the gameplay captures. Seven images fill the gallery's
   layout evenly: one wide, then three rows of two.
-- **Slugs:** a game keeps its slug while it is coming soon (`untitled-obby`) and may be
-  renamed at release. Devil 2 moved to `devil-2`; its `formerSlugs` entry makes
+- **Slugs:** a game keeps its slug while it is coming soon and may be renamed at
+  release. Devil 2 moved to `devil-2`; its `formerSlugs` entry makes
   `/games/devil-game` (and its social image) a permanent redirect. Saved picks
   recognize current and former slugs.
   The server supplies the bookmark identifiers without shipping the full catalog.
@@ -51,8 +68,9 @@ behavior are described in [DESIGN.md](DESIGN.md).
   scroll reveals respect reduced motion. Public links share one component with game
   credits. See [MAKERS.md](MAKERS.md) for content ownership and file structure.
 
-- **Cover deck:** a raised cover would hide the cover to its right, so that neighbor
-  stacks just beneath it. Moving across the fan in either direction reaches every cover
+- **Cover deck:** the leftmost cover sits on top and shows in full; each cover to its
+  right tucks under its left neighbor. A raised cover would hide the cover to its left,
+  so that neighbor stacks just beneath it. Moving across the fan in either direction reaches every cover
   (covered by a browser test).
 - **Decorative motion is one-shot or a response.** Entrances and section reveals run
   once. The explicitly pausable hero slideshow advances every five seconds, with
@@ -77,7 +95,8 @@ behavior are described in [DESIGN.md](DESIGN.md).
 
 ## Browsing features
 
-- **Saved picks:** bookmark a game and filter the library to saved ones. They are stored
+- **Saved picks:** bookmark a game (on any tile or game page) and filter the library
+  (`/games`) to saved ones. They are stored
   in the browser only. If storage is blocked they last for the visit, and stale or
   malformed saved data is ignored.
 - **Quick look:** a dialog with a game's cover, pitch, key details, save action, and Play
@@ -94,7 +113,7 @@ behavior are described in [DESIGN.md](DESIGN.md).
 
 All internal links share `components/ui/SiteLink.tsx`. Next.js handles new routes; links within the current route explicitly scroll and focus their destination, even when the URL already ends in the same hash. Repeated clicks do not add duplicate history entries. Modifier clicks and new-tab links retain browser behavior. Links to the current page without a hash return to the top. The native skip link remains a plain anchor.
 
-The library is a programmatic focus target. A small lime marker settles once on arrival, and the visible result count updates with filters. Reduced motion skips the cue and uses instant scrolling. These interactions use no additional dependency or ongoing animation loop.
+The library section on `/games` is a programmatic focus target. A small lime marker settles once on arrival, and the visible result count updates with filters. Reduced motion skips the cue and uses instant scrolling. These interactions use no additional dependency or ongoing animation loop.
 
 ## Engineering
 
@@ -115,19 +134,22 @@ same-origin`. Production also requires cross-origin resources to opt in through
   `Cross-Origin-Embedder-Policy: require-corp`. Vercel adds HSTS. Browser tests fail on any console error, so a CSP
   violation breaks CI.
 - **Content-addressed images.** `src/lib/imageVersions.ts` serves every catalog image
-  as `/games/<slug>/<file>.webp?v=<hash>`, hashed from the file's bytes at build.
-  Replacing an image under the same name changes its URL, so browsers, the CDN, and
-  Next's image optimizer can never serve a stale copy after a deploy, and no cache
-  needs clearing. `next.config.ts` generates one exact `localPatterns` entry per
-  image from the catalog. `next dev` hashes once at startup, so it serves images
+  as `/games/<slug>/<file>.webp?v=<hash>`, hashed at build from the bytes of all of
+  that game's images together. Replacing any of them under the same name changes the
+  game's image URLs, so browsers, the CDN, and Next's image optimizer can never serve
+  a stale copy after a deploy, and no cache needs clearing. `next.config.ts` generates
+  one `localPatterns` entry per game (`/games/<slug>/*` with its exact version), so
+  other query strings are refused; one per image outgrew Next's 25-entry limit. The
+  trailer carries a hash of its own file. `next dev` hashes once at startup, so it serves images
   unoptimized, straight from `public/`: a replaced image shows on the next refresh.
 - **One source of truth.** Routes, metadata, social images, the sitemap, search entries,
   and `/play/<slug>` redirects all come from `src/content/games.ts`. The catalog is
   validated at build time, and a bad entry fails the build with a message naming it.
 - **Covers are WebP, never SVG.** On the home page, three SVG covers cost about 2 s of
   blocked main-thread time under Lighthouse's phone throttling (performance 70–73; 97
-  with them removed). The vector sources live in `art/covers/` and
-  `npm run render:covers` renders them. The catalog rejects `.svg` image paths.
+  with them removed). Concept-art sources, when an upcoming game needs one, live in
+  `art/covers/` and `npm run render:covers` renders them (there are none right now).
+  The catalog rejects `.svg` image paths.
 - **The hero image on a game page is preloaded with high fetch priority.** The home
   page's cover deck loads eagerly because it is in the first view on every screen. The
   spotlight's visible slide is never lazy-loaded either: on tall monitors it is the
@@ -160,10 +182,10 @@ same-origin`. Production also requires cross-origin resources to opt in through
 
 Marked `TODO(casey)` in `src/content/` where they apply.
 
-1. **Concept cover:** Multi Player Obby uses concept art rendered from `art/covers/`.
-   Replace its `cover.webp` with a real capture when the game has one, then delete its
-   SVG source.
-2. **Devil 2's tech stack** lists what the shipped bundle shows; Trea can refine it.
+1. **Devil 2's tech stack** lists what the shipped bundle shows; Trea can refine it.
    Its repository is private, so the game page shows no source link.
-3. **Upcoming games:** add controls, screenshots, play URLs, versions, and dates as
-   builds become ready.
+2. **Upcoming games:** none right now. A new one starts as a coming-soon entry; add
+   controls, screenshots, play URLs, versions, and dates as builds become ready.
+3. **Browser coverage of upcoming games:** with every game live, the browser tests for
+   a locked "Coming soon" tile and quick look have no subject. The single-image
+   preview test skips itself until a game has only a cover again.

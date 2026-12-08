@@ -7,8 +7,9 @@ import {
   useSyncExternalStore,
   type CSSProperties,
 } from "react";
-import type { GameImage } from "@/types/game";
+import type { GameImage, GameTrailer } from "@/types/game";
 import { catalogNumber } from "@/lib/format";
+import { Trailer } from "@/components/games/Trailer";
 
 const SIZES = "(min-width: 1440px) 800px, (min-width: 1024px) 55vw, 100vw";
 const PREVIEW_INTERVAL = 5_000;
@@ -36,13 +37,21 @@ const serverVisible = () => false;
  * between the cover and screenshots. Auto-advances every five seconds after an
  * image loads. Hover, keyboard focus, explicit pause, reduced motion, and hidden
  * tabs stop the timer. Offscreen previews keep cycling while the visitor scrolls.
+ * A game with a trailer shows a play button on its first preview (the cover);
+ * the trailer plays in the frame and holds the slideshow until it ends.
  */
 export function HeroPreview({
   images,
   priority = true,
+  trailer,
+  title,
 }: {
   images: GameImage[];
   priority?: boolean;
+  /** Played over the first image, which is the game's cover. */
+  trailer?: GameTrailer;
+  /** The game's title, for the trailer's accessible names. */
+  title: string;
 }) {
   const [selected, setSelected] = useState(0);
   const [ready, setReady] = useState<string | null>(null);
@@ -53,6 +62,7 @@ export function HeroPreview({
   const [hovered, setHovered] = useState(false);
   const [keyboardFocused, setKeyboardFocused] = useState(false);
   const [touching, setTouching] = useState(false);
+  const [watching, setWatching] = useState(false);
   const reducedMotion = useSyncExternalStore(
     subscribeMotion,
     getReducedMotion,
@@ -76,6 +86,7 @@ export function HeroPreview({
       hovered ||
       keyboardFocused ||
       touching ||
+      watching ||
       ready !== active.src
     )
       return;
@@ -92,6 +103,7 @@ export function HeroPreview({
     hovered,
     keyboardFocused,
     touching,
+    watching,
     ready,
     active.src,
     selected,
@@ -130,7 +142,7 @@ export function HeroPreview({
             event.pointerType !== "touch" ||
             !event.isPrimary ||
             images.length < 2 ||
-            (event.target as Element).closest("button")
+            (event.target as Element).closest("button, video")
           )
             return;
           swipe.current = {
@@ -189,7 +201,15 @@ export function HeroPreview({
           className={`preview-current object-cover ${below ? (ready === active.src ? "preview-enter" : "preview-loading") : ""}`}
           style={focusStyle(active)}
         />
-        {images.length > 1 && (
+        {trailer && selected === 0 && (
+          <Trailer
+            trailer={trailer}
+            title={title}
+            poster={active.src}
+            onPlayingChange={setWatching}
+          />
+        )}
+        {images.length > 1 && !watching && (
           <button
             type="button"
             className="preview-playback"
@@ -243,9 +263,11 @@ export function HeroPreview({
             </button>
           </div>
         )}
-        <span className="preview-counter" aria-hidden="true">
-          {catalogNumber(selected + 1)} / {catalogNumber(images.length)}
-        </span>
+        {!watching && (
+          <span className="preview-counter" aria-hidden="true">
+            {catalogNumber(selected + 1)} / {catalogNumber(images.length)}
+          </span>
+        )}
       </div>
       {images.length > 1 && (
         <div className="preview-progress" aria-hidden="true">
@@ -260,7 +282,7 @@ export function HeroPreview({
             paused || reducedMotion || keyboardFocused ? "polite" : "off"
           }
         >
-          {active.caption}
+          {watching && trailer ? trailer.caption : active.caption}
         </figcaption>
         {images.length > 1 && (
           <div

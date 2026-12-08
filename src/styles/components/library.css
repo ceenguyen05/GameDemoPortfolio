@@ -235,3 +235,59 @@
   height: 1px;
   background: var(--line);
 }
+
+/* GameLibrary (/games): an intro sized like the makers page, then the filters
+   and every tile. */
+@layer components {
+  .library-intro {
+    padding: 84px 0 16px;
+  }
+  .library-intro h1 {
+    font-size: clamp(42px, 5.8vw, 82px);
+    line-height: 1.08;
+    letter-spacing: -0.065em;
+    margin: 24px 0;
+  }
+  .library-intro h1 span {
+    color: var(--signal);
+  }
+  .library-lead {
+    max-width: 610px;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1.8;
+  }
+  /* Home: the way on to the full library, under the last tile on the right. */
+  .library-more {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 20px;
+  }
+  .library-more-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .library-more-link:hover {
+    color: var(--signal);
+  }
+  .library-more-link span {
+    display: inline-flex;
+    transition: transform 0.2s var(--ease-out);
+  }
+  .library-more-link:hover span {
+    transform: translateX(4px);
+  }
+}
+@media (max-width: 639px) {
+  .library-intro {
+    padding: 48px 0 8px;
+  }
+  .library-lead {
+    font-size: 16px;
+  }
+}

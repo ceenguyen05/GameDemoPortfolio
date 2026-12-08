@@ -1,5 +1,10 @@
 import { SiteLink as Link } from "@/components/ui/SiteLink";
-import { featuredGame, games, liveGames } from "@/content/games";
+import {
+  featuredGame,
+  homeGames,
+  liveGames,
+  upcomingCount,
+} from "@/content/games";
 import { GameHero } from "@/components/games/GameHero";
 import { GameGrid } from "@/components/games/GameGrid";
 import { CoverDeck } from "@/components/games/CoverDeck";
@@ -27,25 +32,29 @@ export function HomeView() {
             Find your next favorite.
           </p>
           <div className="intro-actions">
-            <Link href="#library" className="browse-button">
+            <Link prefetch={false} href="/games" className="browse-button">
               Explore the games{" "}
               <span aria-hidden="true">
-                <Arrow direction="down-right" />
+                <Arrow />
               </span>
             </Link>
             <span className="availability">
               <i aria-hidden="true" />
               {liveGames.length} ready to play
-              {/* Screen readers hear a pause, not "slash". */}
-              <span className="availability-divider" aria-hidden="true">
-                /
-              </span>
-              <span className="sr-only">, </span>
-              {games.length - liveGames.length} on the way
+              {upcomingCount > 0 && (
+                <>
+                  {/* Screen readers hear a pause, not "slash". */}
+                  <span className="availability-divider" aria-hidden="true">
+                    /
+                  </span>
+                  <span className="sr-only">, </span>
+                  {upcomingCount} on the way
+                </>
+              )}
             </span>
           </div>
         </div>
-        <CoverDeck games={games} />
+        <CoverDeck games={homeGames} />
       </section>
       {featuredGame && (
         <div className="featured-wrap" data-reveal="">

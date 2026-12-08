@@ -2,6 +2,7 @@ import { developers } from "./developers";
 import type { MakerProfile } from "../types/developer";
 
 // Casey's supplied resume and maker descriptions, confirmed November 11, 2026.
+// The Prism Dash entry comes from the PrismDash README and RELEASE.md (Version 1.0.0), December 7, 2026.
 // The Clean The Moon! entry comes from the mooncleanup README (Release 1.0.0), December 1, 2026.
 // Trea's role, employer, interests, and links were supplied by Casey on December 2, 2026;
 // his Devil 2 entry reflects the live v1.0.0 build (devil2.vercel.app).
@@ -10,7 +11,7 @@ export const makerProfiles: Record<string, MakerProfile> = {
   [developers.casey.slug]: {
     role: "Software engineer / AI graduate student",
     introduction:
-      "From production web applications to a multiplayer FPS and a co-op lunar-cleaning game in the browser, Casey builds the systems behind the experience and the interface people use. He created Playroom as a shared home for games made by friends, alongside his work at Applied Concepts and graduate studies in artificial intelligence.",
+      "From production web applications to a browser platformer, a co-op lunar-cleaning game, and a multiplayer FPS, Casey builds the systems behind the experience and the interface people use. He created Playroom as a shared home for games made by friends, alongside his work at Applied Concepts and graduate studies in artificial intelligence.",
     specialties: [
       "Full-Stack Development",
       "Game Development",
@@ -24,11 +25,11 @@ export const makerProfiles: Record<string, MakerProfile> = {
         title: "Selected engineering work",
         entries: [
           {
-            title: "ACI: Series 1",
+            title: "Prism Dash",
             detail:
-              "TypeScript / Three.js / Node.js / WebSockets / PostgreSQL",
+              "JavaScript / Phaser 4 (WebGL) / Web Audio / Service Worker / OpenGame",
             description:
-              "Built a deterministic 64-tick simulation shared by browser gameplay, headless tests, and an authoritative multiplayer server. Client prediction, matchmaking, bot backfill, and ranked progression support online play. Serializing snapshots once per room reduced server snapshot cost by up to 4.7×, with 320+ tests in the deployment checks.",
+              "Built a 20-course platformer across five worlds on deterministic 120 Hz physics. Every course ships with a reference route, and in-game self-tests plus a CI check audit each level, the offline cache, and the version strings. Plain JavaScript modules with no build step, a procedural soundtrack in Web Audio, and a service worker for offline play; authored, playtested, and trailered with OpenGame.",
           },
           {
             title: "Clean The Moon!",
@@ -36,6 +37,12 @@ export const makerProfiles: Record<string, MakerProfile> = {
               "TypeScript / Three.js (WebGPU) / React / Colyseus / PostgreSQL",
             description:
               "Built a 3D lunar-cleaning game on Three.js's WebGPU renderer with a WebGL2 fallback. One deterministic simulation runs in a Web Worker for solo play and on an authoritative server for co-op rooms of up to six, so both modes share the same rules. A persistent dust field remembers every sweep, and progress saves in the browser first, then syncs to Postgres when online.",
+          },
+          {
+            title: "ACI: Series 1",
+            detail: "TypeScript / Three.js / Node.js / WebSockets / PostgreSQL",
+            description:
+              "Built a deterministic 64-tick simulation shared by browser gameplay, headless tests, and an authoritative multiplayer server. Client prediction, matchmaking, bot backfill, and ranked progression support online play. Serializing snapshots once per room reduced server snapshot cost by up to 4.7×, with 320+ tests in the deployment checks.",
           },
           {
             title: "Playroom",

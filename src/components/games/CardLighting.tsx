@@ -1,9 +1,9 @@
 "use client";
 import { useEffect } from "react";
 /** Delegated, frame-limited pointer lighting. No render loop, no React updates. */
-export function CardLighting() {
+export function CardLighting({ rootId }: { rootId: string }) {
   useEffect(() => {
-    const root = document.getElementById("library");
+    const root = document.getElementById(rootId);
     if (!root) return;
     const motion = window.matchMedia(
       "(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)",
@@ -59,6 +59,6 @@ export function CardLighting() {
       window.removeEventListener("blur", reset);
       motion.removeEventListener("change", reset);
     };
-  }, []);
+  }, [rootId]);
   return null;
 }

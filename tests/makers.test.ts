@@ -14,7 +14,7 @@ test("every game is credited once and a maker's games are grouped by stable slug
       credits.map((g) => g.slug),
     ]),
     [
-      ["casey-nguyen", ["clean-the-moon", "aci-series-1", "untitled-obby"]],
+      ["casey-nguyen", ["prism-dash", "clean-the-moon", "aci-series-1"]],
       ["trea-edwards", ["devil-2"]],
     ],
   );
@@ -53,9 +53,15 @@ test("new makers appear from catalog data without needing a detailed profile", (
   assert.deepEqual(getMakers([]), []);
 });
 
-test("the featured game never reorders the makers page", () => {
-  assert.equal(games[0].developer.slug, "trea-edwards");
+test("catalog order and the featured game never reorder the makers page", () => {
   assert.equal(getMakers(games, makerOrder)[0].developer.slug, "casey-nguyen");
+  // Even with Trea's game listed (or featured) first, Casey stays first.
+  const trea = games.find((game) => game.developer.slug === "trea-edwards")!;
+  const treaFirst = [trea, ...games.filter((game) => game !== trea)];
+  assert.equal(
+    getMakers(treaFirst, makerOrder)[0].developer.slug,
+    "casey-nguyen",
+  );
 });
 
 test("maker anchors and LinkedIn URLs reject malformed input", () => {

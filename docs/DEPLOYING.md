@@ -31,7 +31,7 @@ suite and repeats layout and interaction checks in desktop Firefox and mobile We
 
 GitHub CI and Vercel's Git deploy start independently on a push. A failing CI job does not automatically prevent Vercel from publishing the same commit. Use a preview branch and required checks before merging when you need that gate. No push or deployment is performed by the local checks.
 
-After deployment, verify that the footer shows the new version; Devil 2 leads the homepage deck, spotlight, and library; each live game's carousel and seven-image gallery open with its key art, then its title screen, and Quick look shows the key art; each deck card and library tile shows the tighter key-art card; Play now opens each game in a new tab; `/games/devil-game` redirects to `/games/devil-2`; "Copy game link" copies a link that opens; and the security headers are present (see [Security headers](#security-headers)). Vercel/Next.js generates image variants from the committed WebP assets. Every image URL carries a hash of the file's bytes (`?v=…`, added at build by `src/lib/imageVersions.ts`), so a replaced image gets a new URL and reaches every visitor on the next deploy; no browser, CDN, or optimizer cache needs clearing.
+After deployment, verify that the footer shows the new version; Prism Dash leads the homepage deck, spotlight, home tiles, and `/games`, followed by Clean The Moon!, ACI: Series 1, and Devil 2; Prism Dash's Play trailer button plays the trailer in the spotlight and in its gallery; each live game's carousel and seven-image gallery open with its key art, then its title screen, and Quick look shows the key art; Play now and each game page's Share link (`/play/<slug>`) open the game in a new tab; `/games/devil-game` redirects to `/games/devil-2` and `/games/untitled-obby` is a 404; "Copy game link" copies a link that opens; and the security headers are present (see [Security headers](#security-headers)). Vercel/Next.js generates image variants from the committed WebP assets. Every image URL carries a hash of its game's image files (`?v=…`, added at build by `src/lib/imageVersions.ts`), so a replaced image gets a new URL and reaches every visitor on the next deploy; no browser, CDN, or optimizer cache needs clearing.
 
 References: [Vercel Git deployments](https://vercel.com/docs/deployments/git) and
 [project architecture decisions](DECISIONS.md).
@@ -92,6 +92,7 @@ production origin, so previews never compete in search.
 `next.config.ts` generates one redirect per **live** game from `src/content/games.ts`
 at build time:
 
+- `/play/prism-dash` → **307 Temporary Redirect** → `https://playprismdash.vercel.app/`
 - `/play/devil-2` → **307 Temporary Redirect** → `https://devil2.vercel.app/`
 - `/play/clean-the-moon` → **307 Temporary Redirect** → `https://cleanthemoon.vercel.app/`
 - `/play/aci-series-1` → **307 Temporary Redirect** → `https://aci-series1.vercel.app/`
@@ -100,6 +101,9 @@ at build time:
 - Games that aren't live get no redirect. Any unknown `/play/...` path falls through
   to the site's 404 page, which links back to the library.
 - `robots.txt` disallows `/play/` so crawlers index game pages, not redirects.
+- The **Share link** on a game page always shows and opens the deployed address
+  (`siteConfig.url`, e.g. `playroom-inc.vercel.app/play/<slug>`), never the host
+  the page is served from, so a link copied from a local or preview server works.
 - A renamed game lists its old slugs in `formerSlugs`. Those `/games/<old-slug>` pages
   get a **308 Permanent Redirect** to the current page, e.g. `/games/devil-game` →
   `/games/devil-2`.
@@ -131,8 +135,8 @@ After CI has run once on GitHub:
 - **`ci.yml`** (push to `main`, PRs): `npm ci`, a dependency audit that fails on high
   or critical advisories, lint, typecheck, format check, unit
   tests, build, browser installation, and browser interaction checks. The live external-game browser scenario is excluded from the required job; the separate live-link check warns without failing.
-- **`lighthouse.yml`** (PRs): builds, starts the site, audits `/`, `/makers`,
-  `/games/devil-2`, `/games/clean-the-moon`, and `/games/aci-series-1` three times on mobile, and warns below 95. It uploads reports
+- **`lighthouse.yml`** (PRs): builds, starts the site, audits `/`, `/makers`, `/games`,
+  and every game page (`lighthouserc.json`) three times on mobile, and warns below 95. It uploads reports
   to temporary public storage and links them in the job summary.
 
 CI uses `npm ci` because a fresh runner has nothing to lock files, and `npm ci` fails
@@ -248,5 +252,33 @@ only coming-soon game.
 - A crawl found no broken links, anchors, or images, and all three live game links
   returned HTTP 200. Site copy uses American English and US dates, and names only
   Playroom's own games.
+- Lighthouse was not rerun for this release.
+- No commit, push, or remote deployment was performed during this verification.
+
+## Local release verification: December 7, 2026 (Prism Dash)
+
+Version 4.0.0: Prism Dash replaces the Multi Player Obby placeholder and takes the
+spotlight and first place everywhere. Its key art leads the gallery and plays the
+self-hosted trailer. All four games are live.
+
+- Image URLs now carry one hash per game (all of that game's images), so the site
+  needs one `images.localPatterns` entry per game instead of one per image. The
+  per-image patterns had passed Next's limit of 25 and failed the build. The trailer
+  carries its own file hash. `/games/untitled-obby` now returns 404.
+- Lint, TypeScript, formatting, all 34 unit tests, catalog validation, and the
+  production build passed. `npm audit --audit-level=high` passes; it reports four
+  moderate findings in development-only Lighthouse CLI dependencies, whose suggested
+  fix is a breaking downgrade.
+- 80 browser scenarios passed in Chrome, desktop Firefox, and mobile WebKit; the
+  single-image carousel scenario is skipped while every game has a gallery. The
+  trailer, share-link, and deck scenarios also passed with the bundled Chromium that
+  CI uses. Six documentation screenshots were regenerated.
+- A screenshot review at phone (390×844), tablet (768×1024), and desktop (1440×900)
+  sizes covered the home page, library, Prism Dash, makers, and About pages, with no
+  sideways scrolling or console errors. The trailer plays at all three sizes. Two
+  fixes: a Prism Dash library-tile card that keeps the title clear of the tile's
+  number and save button, and a 24px tap target for the trailer's music credit.
+- The game page's share link always points to the deployed site. All four live game
+  links returned HTTP 200. `/play/prism-dash` works on production only after deploy.
 - Lighthouse was not rerun for this release.
 - No commit, push, or remote deployment was performed during this verification.

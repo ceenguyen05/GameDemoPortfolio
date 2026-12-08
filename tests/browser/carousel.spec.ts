@@ -1,11 +1,14 @@
 import { test, expect, type Page } from "@playwright/test";
 import { open, previewTotal, trackConsole, twoDigits } from "./helpers";
+import { games } from "../../src/content/games";
 
 // Counts come from the catalog, so adding a screenshot doesn't break these tests.
-// The spotlight (Devil 2) and ACI's page must offer the same number of previews.
-const TOTAL = previewTotal("devil-2");
+// The spotlight (Prism Dash) and ACI's page must offer the same number of previews.
+const TOTAL = previewTotal("prism-dash");
 if (previewTotal("aci-series-1") !== TOTAL)
-  throw new Error("carousel tests assume Devil 2 and ACI have equal previews");
+  throw new Error(
+    "carousel tests assume Prism Dash and ACI have equal previews",
+  );
 /** The counter text for preview `n`, e.g. "03 / 07". */
 const at = (n: number) => `${twoDigits(n)} / ${twoDigits(TOTAL)}`;
 const LAST = twoDigits(TOTAL);
@@ -81,9 +84,8 @@ test("hover and keyboard focus pause previews; scrolling resumes normal cycling"
   await page.clock.runFor(5000);
   await expect(counter).toHaveText(at(2));
   await readyPreview(page);
-  const number = preview.getByRole("button", {
-    name: "02: preview Title / Choose your oath",
-  });
+  // Whichever game is in the spotlight: its second preview.
+  const number = preview.getByRole("button", { name: /^02: preview / });
   await page.keyboard.press("Tab");
   await number.focus();
   await page.clock.runFor(15000);
@@ -283,10 +285,14 @@ test("every preview control fits a 320px touch screen and pause works on mobile"
   await context.close();
 });
 
+// A game with only its cover (an upcoming game, usually). None right now: the
+// test runs again as soon as the catalog has one.
+const single = games.find((game) => previewTotal(game.slug) === 1);
 test("single-image upcoming games remain static without slideshow controls", async ({
   page,
 }) => {
-  await open(page, "/games/untitled-obby");
+  test.skip(!single, "every game has screenshots right now");
+  await open(page, `/games/${single!.slug}`);
   await expect(page.locator(".hero-preview .preview-playback")).toHaveCount(0);
   await expect(page.locator(".preview-counter")).toHaveText("01 / 01");
 });

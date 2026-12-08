@@ -205,6 +205,71 @@
   .preview-enter {
     animation: preview-in 0.28s ease-out;
   }
+  /* A trailer's play button (hero preview and gallery), on the cover's bottom
+     edge like the slideshow controls: covers center their mascot, and the
+     button must not hide it. Its middle lines up with the 44px pause button. */
+  .trailer-play {
+    position: absolute;
+    z-index: 2;
+    bottom: 10px;
+    left: 50%;
+    translate: -50% 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 18px 4px 4px;
+    border: 1px solid #ffffff45;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--paper) 90%, transparent);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 12px 28px #0006;
+    cursor: pointer;
+    transition:
+      scale 0.2s var(--ease-out),
+      border-color 0.2s;
+  }
+  .trailer-play:hover {
+    scale: 1.04;
+    border-color: var(--game);
+  }
+  .trailer-play-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--game);
+    color: var(--on-accent);
+  }
+  .trailer-play-icon svg {
+    width: 16px;
+    height: 16px;
+    margin-left: 3px;
+    fill: currentColor;
+  }
+  .trailer-play-text {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .trailer-play-time {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .trailer-video {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+  }
 }
 @media (max-width: 1199px) {
   .feature-copy {
@@ -327,6 +392,14 @@
     bottom: 16px;
     right: 10px;
   }
+  /* Room for the pause button and counter at either side. */
+  .trailer-play {
+    gap: 8px;
+    padding-right: 14px;
+  }
+  .trailer-play-time {
+    display: none;
+  }
   /* The image is small here: swiping and the numbered buttons right below it
      replace the side arrows, which would cover the art. */
   .preview-navigation {
@@ -337,5 +410,10 @@
 @keyframes preview-in {
   from {
     opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trailer-play:hover {
+    scale: none;
   }
 }

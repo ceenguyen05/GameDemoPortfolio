@@ -24,6 +24,24 @@ export type GameControl = {
   action: string;
 };
 
+/**
+ * A self-hosted trailer. It plays in place of the cover: the cover becomes its
+ * poster, with a play button, in the game's preview and gallery.
+ */
+export type GameTrailer = {
+  /** Path under /public, always inside /games/<slug>/, an .mp4 (H.264 + AAC). */
+  src: string;
+  /** Length in seconds, read to screen readers on the play button. */
+  duration: number;
+  /** Short mono caption shown while the trailer is selected. */
+  caption: string;
+  /**
+   * Attribution the trailer's license asks for (e.g. its music), shown under
+   * it in the gallery; url links the license.
+   */
+  credit?: { text: string; url?: string };
+};
+
 export type ChangelogEntry = {
   version: string;
   /** YYYY-MM-DD */
@@ -59,11 +77,16 @@ type GameBase = {
    * Art for the two tightly cropped covers, the homepage cover deck and the
    * library tile: key art, for when the cover's subject can't survive those
    * crops or the game wants a titled poster there. Defaults to coverImage.
-   * Everywhere else shows coverImage.
+   * Everywhere else shows coverImage (and the deck prefers deckImage).
    */
   cardImage?: GameImage;
+  /**
+   * Portrait art (5:6) for the narrow homepage cover-deck card only, for when
+   * a wide key art's title can't survive that crop. Defaults to cardImage.
+   */
+  deckImage?: GameImage;
   screenshots: GameImage[];
-  trailerUrl?: string;
+  trailer?: GameTrailer;
   changelog?: ChangelogEntry[];
 };
 

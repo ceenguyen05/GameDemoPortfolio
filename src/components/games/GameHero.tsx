@@ -82,6 +82,8 @@ export function GameHero({
       </div>
       <HeroPreview
         priority={!featured}
+        trailer={game.trailer}
+        title={game.title}
         images={[game.coverImage, ...game.screenshots].filter(
           (image, index, images) =>
             images.findIndex((item) => item.src === image.src) === index,

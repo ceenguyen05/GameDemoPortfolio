@@ -7,7 +7,7 @@ export const siteConfig = {
     process.env.NEXT_PUBLIC_SITE_URL || "https://playroom-inc.vercel.app"
   ).replace(/\/+$/, ""),
   /** The site's release, shown in the footer. A unit test keeps it equal to package.json. */
-  version: "3.0.0",
+  version: "4.0.0",
 };
 
 /**

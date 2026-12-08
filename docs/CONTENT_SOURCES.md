@@ -2,9 +2,9 @@
 
 Where each game's copy, controls, and images come from.
 
-## Multi Player Obby (coming soon)
+## Prism Dash
 
-Updated November 10, 2026. Casey confirmed the name, browser-first direction, cooperative play, and 2–6 players. Copy describes shared puzzles and obstacle courses without inventing maps, mechanics, release dates, or controls. It uses Coming soon, Web browser, and no launch URL, release date, controls, or changelog. Its cover is an original illustration, drawn as SVG in `art/covers/`, rendered to WebP with `npm run render:covers`, and labeled concept artwork. Its route slug is retained so previously shared URLs still work.
+**Prism Dash** shipped on December 7, 2026 as v1.0.0, and replaces the Multi Player Obby placeholder (its page, `/games/untitled-obby`, is retired and now 404s). Its description, tagline, controls, tech stack, and release notes come from the game's own repository, [github.com/ceenguyen05/PrismDash](https://github.com/ceenguyen05/PrismDash) at `f2d86f2` ("Version 1.0.0"): the README (worlds, controls, credits), `RELEASE.md`, `prism-dash-web/index.html` (the title screen, settings, and credits), and `src/game/progression.js` (world and course names); the tagline is the game's own `og:description`. Casey chose the mint accent (the game's `--mint`) and a tech stack that includes OpenGame, which the README credits for authoring, playtesting, and the trailer. The cover is the game's thumbnail, the deck card restacks its title for the narrow card, the trailer is the official one re-encoded for the web, and the title screen and screenshots are live captures: [PRISM_DASH_CAPTURES.md](PRISM_DASH_CAPTURES.md). The trailer's music is DJVI's "Back on Track" (CC BY-NC-SA 3.0); the gallery credits it with a link to the license.
 
 ## Devil 2
 
@@ -24,5 +24,5 @@ The `/makers` profiles use Casey's supplied resume, the Playroom repository, and
 Casey's descriptions of Trea: an electrical engineer inspired by game development and
 AI (November 11, 2026), and his role, work, and public links (December 2, 2026).
 Trea's Devil 2 entry reflects the live v1.0.0 build. Public identity, background, and attribution rules are documented
-in [MAKERS.md](MAKERS.md). ACI's displayed version is 1.8.0 per Casey; existing captures
+in [MAKERS.md](MAKERS.md). ACI's displayed version is 1.8.2 per Casey; existing captures
 and their provenance remain v1.7.6.

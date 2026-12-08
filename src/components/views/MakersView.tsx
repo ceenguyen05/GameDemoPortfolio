@@ -199,7 +199,7 @@ export function MakersView() {
           <p className="label text-signal">From the makers, to your browser</p>
           <h2>Go on. Try something.</h2>
         </div>
-        <Link href="/#library" className="browse-button">
+        <Link href="/games" className="browse-button">
           Explore the games <Arrow />
         </Link>
       </section>

@@ -50,12 +50,18 @@ to 10px, and each of those covers also carries a full accessible name.
 - Content is capped at 1440px with 20–56px gutters. Sections sit 96px apart (64px on
   phones).
 - **Home:** headline and call to action on the left, a fan of game covers on the
-  right; then the featured game; then the library as cover tiles (four columns, two on
-  tablets, one on phones); then a share banner.
+  right; then the featured game (Prism Dash); then Casey's four picked games as cover tiles (four
+  columns, two on tablets, one on phones) with no filters, and a View Game Library link
+  under the last tile on the right; then a share banner. The fan and the tiles show
+  the same four games (`HOME_SLUGS` in `src/content/games.ts`).
+- **Game library (`/games`):** an introduction sized like the makers page, then the
+  status and Saved filters and every game as cover tiles, in catalog order. The
+  header's The games, the footer's Find a game, and every Explore the games or
+  Library link lead here.
 - **Game page:** the same feature panel as its hero, then a sticky fact sheet beside
   the overview, gallery, maker card, share row, controls, and release notes, and a
   closing launch banner. Sections with no data are omitted.
-- **About:** what the collection is, two notes, and a directory of every game.
+- **About:** what the collection is, two notes, and a directory of the four home picks.
 - **Makers:** a large editorial introduction, monogram jump cards, maker identities,
   expandable engineering/experience/education sections, and automatically attributed
   game cards. The desktop identity column stays beside its story; phones use a single
@@ -72,15 +78,24 @@ to 10px, and each of those covers also carries a full accessible name.
 
 - **Icons are inline SVG** (`ui/Arrow`, `ui/Spark`). The Unicode arrows and asterisk they
   replaced are drawn as emoji on many phones.
-- **Concept covers** for unreleased games (now only Multi Player Obby) are original
-  vector art in `art/covers/`, rendered to WebP by `npm run render:covers`, and
-  always captioned as concept artwork. SVG files are not used as images: each one
+- **Concept covers** for unreleased games (none right now) are original vector art
+  in `art/covers/`, rendered to WebP by `npm run render:covers`, and always
+  captioned as concept artwork. SVG files are not used as images: each one
   cost about 0.7 s of blocked main-thread time on a throttled phone.
 - Devil 2, Clean The Moon!, and ACI: Series 1 lead with key art built from each
   game's own assets: a wide cover for the carousel, gallery, and Quick look, and a
   tighter card (`cardImage`) for the cover deck and library tile, with the title
   and characters in the middle so those narrow crops keep them. The title screen
   and gameplay captures follow in each gallery; see the capture records.
+- Prism Dash leads with its own thumbnail as the cover and library tile, and a
+  portrait deck card (`deckImage`) that restacks the thumbnail's title as PRISM /
+  DASH above the hero cube, since a center crop of the wide title shows only
+  "SM DA".
+- **Trailers** play over the cover. A pill on the cover's bottom edge, where the
+  slideshow controls sit, holds a disc in the game's accent with a ▶, "Play
+  trailer", and the length; it stays off the art's centered subject. Pressing it
+  swaps in the video, with sound and native controls, letterboxed on black; the
+  slideshow's pause button and counter step aside until it ends.
 
 ## The Play button
 
@@ -144,4 +159,4 @@ utilities in the component.
 
 ## Section and navigation feedback
 
-The library eyebrow has a small lime marker that settles once when a same-page section link is activated. Status filters expose a visible result count and divider. Main navigation links gain a short underline on hover or keyboard focus. Repeat section clicks always return to the destination, including from search. Reduced motion makes scrolling instant and removes the arrival animation.
+The library page's eyebrow has a small lime marker that settles once when a link to the page is activated while already on it. Status filters expose a visible result count and divider. Main navigation links gain a short underline on hover or keyboard focus. Repeat section clicks always return to the destination, including from search. Reduced motion makes scrolling instant and removes the arrival animation.

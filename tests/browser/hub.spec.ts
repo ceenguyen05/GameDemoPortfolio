@@ -5,15 +5,17 @@ import { siteConfig } from "../../src/lib/siteConfig";
 const ACI = "https://aci-series1.vercel.app/";
 const MOON = "https://cleanthemoon.vercel.app/";
 const DEVIL = "https://devil2.vercel.app/";
+const PRISM = "https://playprismdash.vercel.app/";
 
 test("Play links are real anchors to the live game in a new tab", async ({
   page,
 }) => {
   await open(page, "/");
   for (const [title, href, count] of [
-    ["Devil 2", DEVIL, 2], // featured hero + library row
+    ["Prism Dash", PRISM, 2], // featured hero + library row
     ["Clean The Moon!", MOON, 1], // library row
     ["ACI: Series 1", ACI, 1],
+    ["Devil 2", DEVIL, 1],
   ] as const) {
     const play = page.getByRole("link", { name: `Play now: ${title}` });
     await expect(play).toHaveCount(count);
@@ -27,30 +29,50 @@ test("Play links are real anchors to the live game in a new tab", async ({
     }
   }
   await expect(page.getByText("devil2.vercel.app").first()).toBeVisible();
-  // Upcoming games are locked, never links, and use the confirmed display names.
-  for (const title of ["Multi Player Obby"]) {
-    const row = page.locator("li[data-status]", { hasText: title });
-    await expect(
-      row.getByRole("button", { name: "Coming soon" }),
-    ).toBeDisabled();
-    await expect(row.getByRole("link", { name: /^Play/ })).toHaveCount(0);
-  }
+  // Every game is live, so nothing is locked and no "on the way" count shows.
+  await expect(page.getByRole("button", { name: "Coming soon" })).toHaveCount(
+    0,
+  );
+  await expect(page.locator(".availability")).toHaveText("4 ready to play");
+});
+
+test("the home page shows the four picks flat and links on to the library", async ({
+  page,
+}) => {
+  await open(page, "/");
+  const home = page.locator("#home-games");
+  await expect(home.locator("li[data-slug]")).toHaveCount(4);
+  expect(
+    await home
+      .locator("li[data-slug]")
+      .evaluateAll((tiles) =>
+        tiles.map((tile) => tile.getAttribute("data-slug")),
+      ),
+  ).toEqual(["prism-dash", "clean-the-moon", "aci-series-1", "devil-2"]);
+  await expect(
+    page.getByRole("group", { name: "Filter games by status" }),
+  ).toHaveCount(0);
+  await expect(
+    page.locator('a[href="/#library"], a[href="#library"]'),
+  ).toHaveCount(0);
+  await home.getByRole("link", { name: "View Game Library" }).click();
+  await expect(page).toHaveURL(/\/games$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Every game.One shelf.",
+  );
 });
 
 test("library filters show only matching rows", async ({ page }) => {
-  await open(page, "/");
+  await open(page, "/games");
   const rows = page.locator("li[data-status]");
-  await page.getByRole("button", { name: "Coming soon 1" }).click();
-  await expect(rows.filter({ visible: true })).toHaveCount(1);
-  await expect(page.getByRole("status")).toHaveText("Showing 1 game");
-  await page.getByRole("button", { name: "Live 3" }).click();
-  await expect(rows.filter({ visible: true })).toHaveCount(3);
-  await expect(page.getByRole("status")).toHaveText("Showing 3 games");
+  await page.getByRole("button", { name: "Live 4" }).click();
+  await expect(rows.filter({ visible: true })).toHaveCount(4);
+  await expect(page.getByRole("status")).toHaveText("Showing 4 games");
   await page.getByRole("button", { name: "All 4" }).click();
   await expect(rows.filter({ visible: true })).toHaveCount(4);
-  await expect(
-    page.getByRole("button", { name: /^In development/ }),
-  ).toHaveCount(0);
+  // A status with no games gets no button.
+  for (const status of [/^Coming soon/, /^In development/])
+    await expect(page.getByRole("button", { name: status })).toHaveCount(0);
 });
 
 test("keyboard: skip link, palette open/search/navigate/close", async ({
@@ -177,6 +199,7 @@ test("redirects, 404s, metadata and static resources", async ({
   expect(redirect.status()).toBe(307);
   expect(redirect.headers().location).toBe(ACI);
   for (const [path, destination] of [
+    ["/play/prism-dash", PRISM],
     ["/play/clean-the-moon", MOON],
     ["/play/devil-2", DEVIL],
     ["/play/devil-game", DEVIL],
@@ -194,9 +217,11 @@ test("redirects, 404s, metadata and static resources", async ({
     expect(moved.status(), from).toBe(308);
     expect(moved.headers().location, from).toBe(to);
   }
+  // The retired Multi Player Obby placeholder is gone, not redirected.
   for (const path of [
     "/play/unknown-slug",
     "/play/untitled-obby",
+    "/games/untitled-obby",
     "/games/nope",
   ])
     expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(
@@ -208,10 +233,11 @@ test("redirects, 404s, metadata and static resources", async ({
   );
   await expect(
     page.getByRole("link", { name: /Back to the library/ }),
-  ).toHaveAttribute("href", "/#library");
+  ).toHaveAttribute("href", "/games");
 
   for (const path of [
     "/opengraph-image",
+    "/games/prism-dash/opengraph-image",
     "/games/aci-series-1/opengraph-image",
     "/games/clean-the-moon/opengraph-image",
     "/games/devil-2/opengraph-image",
@@ -232,9 +258,15 @@ test("redirects, 404s, metadata and static resources", async ({
   expect(html).toContain('name="twitter:card" content="summary_large_image"');
   expect(html).toContain('rel="manifest"');
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const slug of ["devil-2", "clean-the-moon", "aci-series-1"])
+  for (const slug of [
+    "prism-dash",
+    "devil-2",
+    "clean-the-moon",
+    "aci-series-1",
+  ])
     expect(sitemap).toContain(`https://playroom-inc.vercel.app/games/${slug}`);
   expect(sitemap).not.toContain("devil-game");
+  expect(sitemap).not.toContain("untitled-obby");
 });
 
 test("live: Play opens the game in a new tab; /play redirect lands there", async ({
@@ -269,7 +301,7 @@ test("creator information belongs to the correct game, never the shared hub", as
     ).toHaveCount(0);
     await expect(page.locator('meta[name="author"]')).toHaveCount(0);
   }
-  for (const slug of ["clean-the-moon", "aci-series-1", "untitled-obby"]) {
+  for (const slug of ["prism-dash", "clean-the-moon", "aci-series-1"]) {
     await open(page, "/games/" + slug);
     await expect(
       page.getByRole("heading", { name: "Casey Nguyen", exact: true }),
@@ -312,24 +344,28 @@ test("featured preview changes with the keyboard and exposes its selection", asy
 }) => {
   await open(page, "/");
   const preview = page.getByRole("button", {
-    name: "03: preview Ashen Common / Lantern Refuge",
+    name: "03: preview Molten Core / Magma Flight",
   });
   await preview.focus();
   await page.keyboard.press("Enter");
   await expect(preview).toHaveAttribute("aria-pressed", "true");
   await page.keyboard.press("ArrowRight");
   await expect(
-    page.getByRole("button", { name: "04: preview Ashen Common / Combat" }),
+    page.getByRole("button", {
+      name: "04: preview Skyward Isles / Upside Isle",
+    }),
   ).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await expect(page.locator(".hero-preview figcaption")).toHaveText(
-    "Ashen Common / Lantern Refuge",
+    "Molten Core / Magma Flight",
   );
   await expect(
     page.locator(".hero-preview img.preview-current"),
-  ).toHaveAttribute("alt", /Lantern Refuge: tents/);
+  ).toHaveAttribute("alt", /Ship form flying over a lava channel/);
   await page
-    .getByRole("button", { name: "01: preview Key art / Beyond the lanterns" })
+    .getByRole("button", {
+      name: "01: preview Key art / Five worlds, one dash",
+    })
     .click();
   await expect(preview).toHaveAttribute("aria-pressed", "false");
 });
@@ -353,7 +389,7 @@ test("sharing copies the game page and offers a fallback when clipboard access f
     expect(copied).toBe(`${baseURL}/games/${slug}`);
     expect((await request.get(copied)).status(), copied).toBe(200);
   }
-  await open(page, "/games/untitled-obby");
+  await open(page, "/games/prism-dash");
   await page.evaluate(() =>
     Object.defineProperty(navigator, "clipboard", {
       value: {
@@ -366,7 +402,7 @@ test("sharing copies the game page and offers a fallback when clipboard access f
   );
   await page.getByRole("button", { name: "Copy game link" }).click();
   const fallback = page.getByRole("textbox", { name: "Game page link" });
-  await expect(fallback).toHaveValue(`${baseURL}/games/untitled-obby`);
+  await expect(fallback).toHaveValue(`${baseURL}/games/prism-dash`);
   await fallback.focus();
   expect(
     await fallback.evaluate(
@@ -404,15 +440,34 @@ test("every cover in the deck can be reached by moving across it", async ({
     return raised;
   };
   const order = [
-    "Explore Devil 2",
+    "Explore Prism Dash",
     "Explore Clean The Moon!",
     "Explore ACI: Series 1",
-    "Explore Multi Player Obby",
+    "Explore Devil 2",
   ];
   expect(await sweep(box.x + 20, box.x + box.width - 20)).toEqual(order);
   expect(await sweep(box.x + box.width - 20, box.x + 20)).toEqual(
     [...order].reverse(),
   );
+});
+
+test("a game's share link always points to the deployed site", async ({
+  page,
+}) => {
+  for (const slug of ["prism-dash", "clean-the-moon"]) {
+    await open(page, `/games/${slug}`);
+    const share = page.getByRole("link", {
+      name: /\(opens the game in a new tab\)$/,
+    });
+    // Never the local or preview host this test is served from.
+    await expect(share).toHaveAttribute(
+      "href",
+      `${siteConfig.url}/play/${slug}`,
+    );
+    await expect(share).toContainText(`${new URL(siteConfig.url).host}/play/`);
+    await expect(share).not.toContainText("localhost");
+    await expect(share).not.toContainText("127.0.0.1");
+  }
 });
 
 test("source and share links on a game page open in a new tab", async ({
@@ -455,7 +510,7 @@ test("sections below the fold reveal on scroll and are never left hidden", async
 test("saved picks persist and follow the visitor between the library and game pages", async ({
   page,
 }) => {
-  await open(page, "/");
+  await open(page, "/games");
   const tile = page.locator("li[data-slug='clean-the-moon']");
   await tile
     .getByRole("button", {
@@ -486,7 +541,7 @@ test("saved picks persist and follow the visitor between the library and game pa
   await page
     .getByRole("button", { name: "Saved: Clean The Moon!", exact: true })
     .click();
-  await open(page, "/");
+  await open(page, "/games");
   await page.getByRole("button", { name: /^Saved 0$/ }).click();
   await expect(
     page.getByRole("heading", { name: "Your next favorites belong here." }),
@@ -500,7 +555,7 @@ test("saved picks persist and follow the visitor between the library and game pa
 test("removing the last saved tile returns focus to the saved filter", async ({
   page,
 }) => {
-  await open(page, "/");
+  await open(page, "/games");
   await page
     .getByRole("button", { name: "Save for later: Devil 2", exact: true })
     .click();
@@ -525,10 +580,10 @@ test("saved games work for the visit when browser storage is blocked", async ({
     }),
   );
   const problems = trackConsole(page);
-  await open(page, "/");
+  await open(page, "/games");
   await page
     .getByRole("button", {
-      name: "Save for later: Multi Player Obby",
+      name: "Save for later: Prism Dash",
       exact: true,
     })
     .click();
@@ -549,7 +604,7 @@ test("saved filters ignore stale or malformed storage entries", async ({
       '["unknown-game",null,123,"devil-game","clean-the-moon","clean-the-moon","devil-2"]',
     ),
   );
-  await open(page, "/");
+  await open(page, "/games");
   // A former slug counts as its renamed game (devil-game is Devil 2), and duplicates once.
   await expect(page.getByRole("button", { name: /^Saved 2$/ })).toBeVisible();
   await page.evaluate(() => {
@@ -564,7 +619,7 @@ test("saved filters ignore stale or malformed storage entries", async ({
 test("a saved game survives a slug change and can be removed", async ({
   page,
 }) => {
-  await open(page, "/");
+  await open(page, "/games");
   await page.evaluate(() =>
     localStorage.setItem("playroom-saved-games", '["devil-game"]'),
   );
@@ -603,11 +658,11 @@ test("sound can be muted when an existing preference becomes read-only", async (
   await expect(sound).toHaveAttribute("aria-pressed", "false");
 });
 
-test("quick look is keyboard accessible and keeps live launches separate from upcoming games", async ({
+test("quick look is keyboard accessible and leads on to the game's page", async ({
   page,
 }) => {
   const problems = trackConsole(page);
-  await open(page, "/");
+  await open(page, "/games");
   const trigger = page.getByRole("button", {
     name: "Quick look: ACI: Series 1",
     exact: true,
@@ -630,21 +685,18 @@ test("quick look is keyboard accessible and keeps live launches separate from up
   await expect(dialog).toHaveCount(0);
   await expect(trigger).toBeFocused();
   await expect(page.getByRole("button", { name: /^Saved 1$/ })).toBeVisible();
+  // (An upcoming game's quick look, with a locked "Coming soon" button and no
+  // Play link, has no subject while every game is live.)
   await page
-    .getByRole("button", { name: "Quick look: Multi Player Obby", exact: true })
+    .getByRole("button", { name: "Quick look: Prism Dash", exact: true })
     .click();
-  const upcoming = page.getByRole("dialog", {
-    name: "Multi Player Obby",
-    exact: true,
-  });
-  await expect(
-    upcoming.getByRole("button", { name: "Coming soon", exact: true }),
-  ).toBeDisabled();
-  await expect(upcoming.getByRole("link", { name: /^Play now/ })).toHaveCount(
-    0,
+  const prism = page.getByRole("dialog", { name: "Prism Dash", exact: true });
+  await expect(prism.getByRole("link", { name: /^Play now/ })).toHaveAttribute(
+    "href",
+    PRISM,
   );
-  await upcoming.getByRole("link", { name: "Explore the game" }).click();
-  await expect(page).toHaveURL(/games\/untitled-obby$/);
+  await prism.getByRole("link", { name: "Explore the game" }).click();
+  await expect(page).toHaveURL(/games\/prism-dash$/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(problems).toEqual([]);
 });
@@ -724,10 +776,10 @@ test("quick look fits narrow phones", async ({ page }) => {
   expect(problems).toEqual([]);
 });
 
-// Every live game's deck card and library tile show its key-art card (cardImage);
-// everywhere else shows its cover, the wide key art.
+// These games' deck cards and library tiles show their key-art card (cardImage);
+// everywhere else shows the cover, the wide key art. (Prism Dash is below.)
 for (const [slug, title, featured] of [
-  ["devil-2", "Devil 2", true],
+  ["devil-2", "Devil 2", false],
   ["clean-the-moon", "Clean The Moon!", false],
   ["aci-series-1", "ACI: Series 1", false],
 ] as const) {
@@ -787,11 +839,76 @@ for (const [slug, title, featured] of [
   });
 }
 
+test("Prism Dash's thumbnail leads everywhere, and its trailer plays from the spotlight and gallery", async ({
+  page,
+}) => {
+  const problems = trackConsole(page);
+  const cover = /url=%2Fgames%2Fprism-dash%2Fcover\.webp/;
+  const trailer = /^\/games\/prism-dash\/trailer\.mp4\?v=[0-9a-f]{10}$/;
+  const play = { name: "Play the Prism Dash trailer, 0:28", exact: true };
+  await open(page, "/");
+  // The narrow deck card gets the restacked portrait art, the tile the thumbnail
+  // set lower (its card), and the spotlight the thumbnail itself.
+  await expect(
+    page.locator('.deck-card[href="/games/prism-dash"] img'),
+  ).toHaveAttribute("src", /url=%2Fgames%2Fprism-dash%2Fdeck\.webp/);
+  await expect(
+    page.locator('[data-slug="prism-dash"] img.tile-cover'),
+  ).toHaveAttribute("src", /url=%2Fgames%2Fprism-dash%2Fcard\.webp/);
+  const spotlight = page.locator(".featured-wrap .hero-preview");
+  await expect(spotlight.locator("img.preview-current")).toHaveAttribute(
+    "src",
+    cover,
+  );
+  await spotlight.getByRole("button", { name: /^01: preview / }).click();
+  await spotlight.getByRole("button", play).click();
+  const video = spotlight.locator("video");
+  await expect(video).toHaveAttribute("src", trailer);
+  await expect(video).toBeFocused();
+  await expect(spotlight.locator("figcaption")).toHaveText(
+    "Trailer / Five worlds in 28 seconds",
+  );
+  // The slideshow holds while the trailer plays, and its controls step aside.
+  await expect(spotlight.locator(".preview-playback")).toHaveCount(0);
+  await expect(spotlight.locator(".preview-counter")).toHaveCount(0);
+  // Choosing another preview stops the trailer and brings the controls back.
+  await spotlight
+    .getByRole("button", { name: "02: preview Title / Prism Plains" })
+    .click();
+  await expect(spotlight.locator("video")).toHaveCount(0);
+  await expect(spotlight.locator(".preview-playback")).toHaveCount(1);
+  await expect(spotlight.getByRole("button", play)).toHaveCount(0);
+
+  await open(page, "/games/prism-dash");
+  const gallery = page.locator('section[aria-labelledby="gallery-title"]');
+  await expect(gallery.getByRole("button", play)).toBeVisible();
+  // The DJVI music credit links its license.
+  await expect(
+    gallery.getByRole("link", { name: /Back on Track.+DJVI/ }),
+  ).toHaveAttribute(
+    "href",
+    "https://creativecommons.org/licenses/by-nc-sa/3.0/",
+  );
+  await gallery.getByRole("button", play).click();
+  await expect(gallery.locator("video")).toHaveAttribute("src", trailer);
+  // The thumbnail still enlarges, and every gallery image has a button.
+  await expect(gallery.getByRole("button", { name: /^Enlarge: / })).toHaveCount(
+    previewTotal("prism-dash"),
+  );
+  await gallery
+    .getByRole("button", { name: /^Enlarge: Prism Dash key art/ })
+    .click();
+  await expect(page.getByRole("dialog").getByRole("heading")).toHaveText(
+    "01 — Key art / Five worlds, one dash",
+  );
+  expect(problems).toEqual([]);
+});
+
 test("un-saving from quick look under the Saved filter keeps the dialog usable and the page live", async ({
   page,
 }) => {
   const problems = trackConsole(page);
-  await open(page, "/");
+  await open(page, "/games");
   await page
     .locator("li[data-slug='clean-the-moon']")
     .getByRole("button", { name: "Save for later: Clean The Moon!" })
@@ -824,7 +941,7 @@ test("un-saving from quick look under the Saved filter keeps the dialog usable a
 test("Explore all games keeps keyboard focus in the library", async ({
   page,
 }) => {
-  await open(page, "/");
+  await open(page, "/games");
   await page.getByRole("button", { name: /^Saved 0$/ }).click();
   await page.getByRole("button", { name: "Explore all games" }).focus();
   await page.keyboard.press("Enter");
@@ -896,7 +1013,7 @@ test("search lists its pages as Game library, About the collection, The makers",
   const dialog = page.getByRole("dialog", { name: "Jump to a game or page" });
   await expect(
     dialog
-      .locator("a[href='/#library'], a[href='/about'], a[href='/makers']")
+      .locator("a[href='/games'], a[href='/about'], a[href='/makers']")
       .locator(".font-semibold"),
   ).toHaveText(["Game library", "About the collection", "The makers"]);
 });

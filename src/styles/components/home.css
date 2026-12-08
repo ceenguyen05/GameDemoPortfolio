@@ -125,17 +125,20 @@
         calc(var(--offset) * var(--offset) * var(--arc))
       )
       rotate(calc(var(--offset) * var(--tilt)));
+    /* The leftmost cover sits on top and shows in full; each card to its
+       right tucks under its left neighbor. */
+    z-index: calc(var(--count) - var(--slot));
   }
   .deck-card:hover,
   .deck-card:focus-visible {
-    z-index: 5;
+    z-index: 6;
     transform: translate(var(--x), var(--lift)) rotate(0deg) scale(var(--grow));
     box-shadow: 0 25px 50px #000b;
     outline-color: var(--game);
-  } /* A raised card would hide the card to its right, so that neighbor stacks
+  } /* A raised card would hide the card to its left, so that neighbor stacks
      just below it and stays reachable when the pointer moves across the fan. */
-  .deck-card:is(:hover, :focus-visible) + .deck-card {
-    z-index: 4;
+  .deck-card:has(+ .deck-card:is(:hover, :focus-visible)) {
+    z-index: 5;
   }
   .deck-image {
     height: 216px;
@@ -469,7 +472,8 @@
 @media (prefers-reduced-motion: no-preference) {
   .deck-card {
     animation: deck-deal 0.7s var(--ease-out) backwards;
-    animation-delay: calc(var(--slot) * 70ms + 120ms);
+    /* Dealt right to left, so the top (leftmost) cover lands last. */
+    animation-delay: calc((var(--count) - 1 - var(--slot)) * 70ms + 120ms);
   }
   .deck-star {
     animation: spark-in 0.9s var(--ease-out) 0.45s backwards;

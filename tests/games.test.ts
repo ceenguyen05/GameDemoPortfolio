@@ -1,7 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { games, liveGames } from "../src/content/games";
+import {
+  featuredGame,
+  games,
+  homeGames,
+  liveGames,
+  upcomingCount,
+} from "../src/content/games";
 import { validateGames } from "../src/lib/validateGames";
 import { createGameRedirects } from "../src/lib/gameRedirects";
 import { contrastRatio } from "../src/lib/color";
@@ -10,21 +16,65 @@ import { siteConfig } from "../src/lib/siteConfig";
 import { theme } from "../src/lib/theme";
 import type { Game } from "../src/types/game";
 
-const live = liveGames[0];
-const upcoming = games.find((game) => game.status !== "live")!;
+const live = liveGames.find((game) => game.slug === "devil-2")!;
+// The catalog has no unreleased game right now; validation still covers one.
+const upcoming = {
+  ...live,
+  status: "coming-soon",
+  playUrl: undefined,
+} as unknown as Game;
 const bySlug = (slug: string) => games.find((game) => game.slug === slug)!;
 
-test("the catalog itself is valid and features Devil 2", () => {
+test("the catalog itself is valid and features Prism Dash", () => {
   assert.doesNotThrow(() => validateGames(games));
-  assert.equal(live.slug, "devil-2");
+  assert.doesNotThrow(() => validateGames([upcoming]));
+  assert.equal(featuredGame?.slug, "prism-dash");
   assert.equal(live.playUrl, "https://devil2.vercel.app/");
   assert.deepEqual(
-    liveGames.map((game) => game.slug),
-    ["devil-2", "clean-the-moon", "aci-series-1"],
+    games.map((game) => game.slug),
+    ["prism-dash", "clean-the-moon", "aci-series-1", "devil-2"],
   );
   assert.deepEqual(
-    games.filter((game) => game.status !== "live").map((game) => game.slug),
-    ["untitled-obby"],
+    liveGames.map((game) => game.slug),
+    ["prism-dash", "clean-the-moon", "aci-series-1", "devil-2"],
+  );
+  assert.equal(upcomingCount, 0);
+});
+
+test("the home page shows Casey's four picks, left to right", () => {
+  assert.deepEqual(
+    homeGames.map((game) => game.slug),
+    ["prism-dash", "clean-the-moon", "aci-series-1", "devil-2"],
+  );
+});
+
+test("Prism Dash ships v1.0.0 on December 7, 2026 with its trailer and deck art", () => {
+  const prism = bySlug("prism-dash");
+  assert.equal(prism.status, "live");
+  assert.equal(prism.releaseDate, "2026-12-07");
+  assert.equal(prism.changelog?.[0]?.version, "1.0.0");
+  assert.equal(prism.changelog?.[0]?.date, "2026-12-07");
+  // Content-hashed like the images, so a re-encoded trailer is never stale.
+  assert.match(
+    prism.trailer?.src ?? "",
+    /^\/games\/prism-dash\/trailer\.mp4\?v=[0-9a-f]{10}$/,
+  );
+  assert.match(
+    prism.deckImage?.src ?? "",
+    /^\/games\/prism-dash\/deck\.webp\?v=[0-9a-f]{10}$/,
+  );
+  // The gallery: key art, title screen, four worlds past Prism Plains, skins.
+  assert.deepEqual(
+    prism.screenshots.map((image) => image.caption.split(" / ")[0]),
+    [
+      "Key art",
+      "Title",
+      "Molten Core",
+      "Skyward Isles",
+      "Glacier Drift",
+      "Neon Nebula",
+      "Skins",
+    ],
   );
 });
 
@@ -65,15 +115,36 @@ test("rejects a playUrl on a game that is not live", () => {
   );
 });
 
-test("rejects non-HTTPS repo and trailer links", () => {
+test("rejects non-HTTPS repo links", () => {
   assert.throws(
     () => validateGames([{ ...live, repoUrl: "http://github.com/x" }]),
     /repoUrl/,
   );
-  assert.throws(
-    () => validateGames([{ ...live, trailerUrl: "ftp://video" }]),
-    /trailerUrl/,
-  );
+});
+
+test("a trailer must be a local .mp4 with a length, caption, and HTTPS credit link", () => {
+  const trailer = {
+    src: `/games/${live.slug}/trailer.mp4`,
+    duration: 30,
+    caption: "Trailer / Test",
+    credit: { text: "Music: test", url: "https://example.com/license" },
+  };
+  assert.doesNotThrow(() => validateGames([{ ...live, trailer }]));
+  for (const [change, error] of [
+    [{ src: "https://cdn.example/trailer.mp4" }, /must live in public/],
+    [{ src: "/games/other-game/trailer.mp4" }, /must live in public/],
+    [{ src: `/games/${live.slug}/trailer.webm` }, /must be an \.mp4/],
+    [{ src: `/games/${live.slug}/trailer.mp4?x=1` }, /no query string/],
+    [{ duration: 0 }, /duration/],
+    [{ caption: " " }, /caption/],
+    [{ credit: { text: "" } }, /credit\.text/],
+    [{ credit: { text: "Music", url: "http://example.com" } }, /credit\.url/],
+  ] as const)
+    assert.throws(
+      () => validateGames([{ ...live, trailer: { ...trailer, ...change } }]),
+      error,
+      JSON.stringify(change),
+    );
 });
 
 test("rejects dates that don't exist instead of rolling them over", () => {
@@ -124,6 +195,17 @@ test("play links redirect temporarily; a renamed game's old pages redirect perma
   const devil = "https://devil2.vercel.app/";
   const moon = "https://cleanthemoon.vercel.app/";
   assert.deepEqual(createGameRedirects(games), [
+    {
+      source: "/play/prism-dash",
+      destination: "https://playprismdash.vercel.app/",
+      permanent: false,
+    },
+    { source: "/play/clean-the-moon", destination: moon, permanent: false },
+    {
+      source: "/play/aci-series-1",
+      destination: "https://aci-series1.vercel.app/",
+      permanent: false,
+    },
     { source: "/play/devil-2", destination: devil, permanent: false },
     {
       source: "/games/devil-game",
@@ -136,12 +218,6 @@ test("play links redirect temporarily; a renamed game's old pages redirect perma
       permanent: true,
     },
     { source: "/play/devil-game", destination: devil, permanent: false },
-    { source: "/play/clean-the-moon", destination: moon, permanent: false },
-    {
-      source: "/play/aci-series-1",
-      destination: "https://aci-series1.vercel.app/",
-      permanent: false,
-    },
   ]);
   for (const redirect of createGameRedirects(games))
     if (redirect.source.startsWith("/play/"))
@@ -173,6 +249,7 @@ test("a new game entry automatically creates a new redirect", () => {
     playUrl: "https://another.example/",
     coverImage: { ...live.coverImage, src: "/games/another-game/cover.webp" },
     cardImage: undefined,
+    deckImage: undefined,
     screenshots: [],
   } satisfies Game;
   assert.equal(
@@ -193,6 +270,13 @@ test("rejects cross-project asset paths", () => {
     () =>
       validateGames([
         { ...live, cardImage: { ...live.coverImage, src: "/other.webp" } },
+      ]),
+    /images must live/,
+  );
+  assert.throws(
+    () =>
+      validateGames([
+        { ...live, deckImage: { ...live.coverImage, src: "/other.webp" } },
       ]),
     /images must live/,
   );

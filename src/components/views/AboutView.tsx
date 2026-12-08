@@ -1,21 +1,12 @@
 import { SiteLink as Link } from "@/components/ui/SiteLink";
 import { siteConfig } from "@/lib/siteConfig";
-import { games } from "@/content/games";
+import { homeGames } from "@/content/games";
 import { Arrow } from "@/components/ui/Arrow";
 import { statusLabels } from "@/lib/gameStatus";
 
 export function AboutView() {
   return (
     <>
-      <nav aria-label="Breadcrumb" className="py-6">
-        <Link
-          prefetch={false}
-          href="/"
-          className="inline-flex min-h-11 items-center text-sm text-muted hover:text-ink"
-        >
-          <span aria-hidden="true">←</span>&nbsp;Back to the collection
-        </Link>
-      </nav>
       <section className="collection-about">
         <p className="label text-signal">This is {siteConfig.name}</p>
         {/* One block per sentence: headings balance their lines, but a <br>
@@ -72,7 +63,7 @@ export function AboutView() {
       </section>
       <section className="about-directory" data-reveal="">
         <h2 className="text-h2">Find your way in.</h2>
-        {games.map((game) => (
+        {homeGames.map((game) => (
           <Link prefetch={false} key={game.slug} href={`/games/${game.slug}`}>
             <span>{game.title}</span>
             <span>

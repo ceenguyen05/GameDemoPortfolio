@@ -4,6 +4,7 @@ import { open, trackConsole } from "./helpers";
 
 const pages = [
   "/",
+  "/games",
   "/about",
   "/makers",
   ...games.map(({ slug }) => `/games/${slug}`),

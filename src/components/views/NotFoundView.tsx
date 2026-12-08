@@ -22,7 +22,7 @@ export function NotFoundView() {
           game isn’t live yet, or the link has a typo.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Button href="/#library">
+          <Button href="/games">
             Back to the library <span aria-hidden="true">→</span>
           </Button>
           <Button href="/about" variant="text">

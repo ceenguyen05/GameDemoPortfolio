@@ -21,7 +21,7 @@ export function GameDetails({ game }: { game: Game }) {
         className="flex items-center justify-between gap-4 py-4"
       >
         <Link
-          href="/#library"
+          href="/games"
           className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted hover:text-ink"
         >
           <span aria-hidden="true">←</span> Library
@@ -49,7 +49,16 @@ export function GameDetails({ game }: { game: Game }) {
             </h2>
             <p className="mt-6 max-w-3xl text-lead">{game.description.long}</p>
           </section>
-          <Gallery images={game.screenshots} />
+          <Gallery
+            images={game.screenshots}
+            title={game.title}
+            // The trailer plays on the cover; it leads the gallery when the cover does.
+            trailer={
+              game.screenshots[0]?.src === game.coverImage.src
+                ? game.trailer
+                : undefined
+            }
+          />
           <DeveloperCard developer={game.developer} />
           <ShareGame title={game.title} path={`/games/${game.slug}`} />
           <ControlsList game={game} />
@@ -82,7 +91,7 @@ export function GameDetails({ game }: { game: Game }) {
           {live ? (
             <PlayButton game={game} />
           ) : (
-            <Button href="/#library">
+            <Button href="/games">
               Back to the library <span aria-hidden="true">→</span>
             </Button>
           )}

@@ -97,8 +97,26 @@ export function validateGames(entries: Game[]): Game[] {
       fail(`a "${game.status}" game must not set playUrl`);
     if (game.repoUrl !== undefined && !isHttpsUrl(game.repoUrl))
       fail("repoUrl must be an https:// URL");
-    if (game.trailerUrl !== undefined && !isHttpsUrl(game.trailerUrl))
-      fail("trailerUrl must be an https:// URL");
+    if (game.trailer !== undefined) {
+      const { src, duration, caption, credit } = game.trailer;
+      const path = imagePath(src);
+      const query = src.slice(path.length);
+      if (!path.startsWith(`/games/${game.slug}/`) || path.includes(".."))
+        fail(`${src}: the trailer must live in public/games/${game.slug}/`);
+      if (query && !VERSION_QUERY.test(query))
+        fail(`${src}: the trailer path takes no query string`);
+      if (!/\.mp4$/i.test(path))
+        fail(
+          `${src}: the trailer must be an .mp4 (H.264 + AAC plays everywhere)`,
+        );
+      if (!Number.isFinite(duration) || duration <= 0)
+        fail("trailer.duration must be a positive number of seconds");
+      if (!caption.trim()) fail("trailer.caption is required");
+      if (credit !== undefined && !credit.text.trim())
+        fail("trailer.credit.text must not be empty when set");
+      if (credit?.url !== undefined && !isHttpsUrl(credit.url))
+        fail("trailer.credit.url must be an https:// URL");
+    }
 
     if (!/^#[0-9a-f]{6}$/i.test(game.accentColor))
       fail("accentColor must be a six-digit hex color like #ff743d");

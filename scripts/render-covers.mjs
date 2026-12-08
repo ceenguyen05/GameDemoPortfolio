@@ -12,9 +12,14 @@ const SOURCE_DIR = "art/covers";
 const WIDTH = 1280;
 const HEIGHT = 720;
 
-const sources = (await readdir(SOURCE_DIR)).filter((file) =>
+// No concept covers is fine: every game may have real art (Git keeps no empty folder).
+const sources = (await readdir(SOURCE_DIR).catch(() => [])).filter((file) =>
   file.endsWith(".svg"),
 );
+if (!sources.length) {
+  console.log(`No concept covers in ${SOURCE_DIR}/; nothing to render.`);
+  process.exit(0);
+}
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage();
 
